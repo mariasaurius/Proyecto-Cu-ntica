@@ -43,7 +43,7 @@ line width=0.6pt
 ([xshift=0.55cm,yshift=0.25cm]logo.south east);
 
 % Departamento
-\node[ anchor=west, align=left, font=\AncizarSansMedium\small, text=black, xshift=1cm ] at (logo.east) { DEPARTAMENTO\\ DE ESTADÍSTICA };
+\node[ anchor=west, align=left, font=\AncizarSansMedium\small, text=black, xshift=1cm ] at (logo.east) { DEPARTAMENTO\\ DE MATEMÁTICAS };
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % CONTENIDO
@@ -81,31 +81,41 @@ yshift=-2.1cm
 (subtitulo)
 at (titulo.south west)
 {
-Muestreo Estadístico
+Introducción a la Computación Cuántica
+};
+
+\node[
+anchor=north west,
+align=left,
+text width=15cm,
+font=\AncizarSansLightItalic\fontsize{16}{20}\selectfont,
+yshift=-0.6cm
+]
+(vision)
+at (subtitulo.south west)
+{
+Vision y la búsqueda de la Gema de la Mente:\\ el algoritmo de Grover
 };
 
 \draw[
 color=verdeUN,
 line width=1.8pt
 ]
-([yshift=-1.8cm]subtitulo.south west)
+([yshift=-0.9cm]vision.south west)
 --
-([xshift=2.2cm,yshift=-1.8cm]
-subtitulo.south west);
+([xshift=2.2cm,yshift=-0.9cm]
+vision.south west);
 
 \node[
 anchor=west,
 align=left,
 font=\AncizarSansMedium\fontsize{18}{24}\selectfont,
-yshift=-4.5cm
+yshift=-3.2cm
 ]
 (autor)
-at (subtitulo.south west)
+at (vision.south west)
 {
-María Paula Ardila Otero\\[0.2cm]
-Esteban Daza Palomino\\[0.2cm]
-Mateo Cordero Monterrosa\\[0.2cm]
-Sara Jurado Giraldo
+María Paula Ardila Otero
 };
 
 \draw[
@@ -125,7 +135,7 @@ yshift=-2.5cm
 at (autor.south west)
 {
 {\AncizarSansLightItalic\small\color{rojoUN} Profesor}\\[0.2cm]
-{\AncizarSansRegular\Large Raúl Alberto Pérez Agámez}
+{\AncizarSansRegular\Large Johan Felipe García Vargas}
 };
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -152,7 +162,7 @@ yshift=1.8cm
 at (current page.south west)
 {
 \textbf{\color{verdeUN}CÓDIGO:}
-3006933
+3010809
 };
 
 \node[

@@ -1,7 +1,7 @@
 \documentclass[12pt]{article}
-%\documentclass[oneside,openany]{book}
 
 \input{Config/preambulo}
+\input{Config/cuantica}
 
 \begin{document}
 
@@ -15,94 +15,47 @@
 \tableofcontents
 \newpage
 
-%\portadacapitulo{CAPITULO}{Nombre del Capitulo}
+\section{Introducción}
 
-\section{Introducción} %Así es como se hacen las secciones con el comando section, entonces de forma automática van a aparecer en la tabla de contenidos
+\input{Secciones/1.Introducción}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+\section{Formulación del problema}
 
-\input{Secciones/1.Introducción} % A mi me gusta manejar todo por carpetas para que sea mucho más organizado, so, para eso el comando input
+\input{Secciones/2.Formulación_del_problema}
 
-\subsection{Subsección}
+\section{Algoritmo clásico de referencia}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+\input{Secciones/3.Algoritmo_clásico}
 
-\begin{cuadro_verde}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_verde}
+\section{Algoritmo de Grover}
 
-\begin{cuadro_verdeOscuro}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_verdeOscuro}
+\input{Secciones/4.Algoritmo_de_Grover}
 
-\begin{cuadro_rojo}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_rojo}
+\section{Origen de la ventaja}
 
-\begin{cuadro_rojo_Oscuro}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_rojo_Oscuro}
+\input{Secciones/5.Origen_de_la_ventaja}
 
-\begin{cuadro_grisClaro}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_grisClaro}
+\section{Implementación}
 
-\begin{cuadro_grisOscuro}{Lorem ipsum dolor sit amet}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{cuadro_grisOscuro}
+\input{Secciones/6.Implementación}
 
-\begin{nota}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-\end{nota}
+\section{Resultados experimentales}
 
-\subsubsection{Subusbsección}
+\input{Secciones/7.Resultados}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+\section{Discusión de limitaciones}
 
-\section{Objetivos}
-
-\input{Secciones/2.Objetivos}
-
-\section{Metodología}
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-\input{Secciones/3.Metodología}
-
-\begin{lstlisting}[style=Rcode]
-ind2<-which(abs(yi)<0.0001)
-print(matrix(c(intervaloli[ind2],yi[ind2]),ncol=2))
-
-ind1<-which((abs(ys)<0.0001))
-print(matrix(c(intervalols[ind1],ys[ind1]),ncol=2))
-
-plot(intervaloli,yi,type='l',las=1)
-abline(h=0, col='blue')
-
-plot(intervalols,ys, type='l',las=1)
-abline(h=0, col='blue')
-\end{lstlisting}
-
-\begin{lstlisting}[style=Routput]
-       [,1]           [,2]
-[1,] 0.2503 -0.00006334931
-[2,] 0.2504 -0.00001701272
-[3,] 0.2505  0.00002937938
-[4,] 0.2506  0.00007582702
-       [,1]           [,2]
-[1,] 0.9116  0.00004626547
-[2,] 0.9117 -0.00003631228
-\end{lstlisting}
-\section{Resultados}
-
-\input{Secciones/4.Resultados}
-
-\section{Análisis de Resultados}
-
-\input{Secciones/5.Análisis_de_Resultados}
+\input{Secciones/8.Discusión_de_limitaciones}
 
 \section{Conclusiones}
 
-\input{Secciones/6.Conclusiones}
+\input{Secciones/9.Conclusiones}
+
+\begin{thebibliography}{9}
+\bibitem{grover96} L.~K. Grover, ``A fast quantum mechanical algorithm for database search'', \emph{Proceedings of the 28th Annual ACM Symposium on Theory of Computing}, 1996, pp.~212--219.
+\bibitem{bbbv97} C.~H. Bennett, E.~Bernstein, G.~Brassard y U.~Vazirani, ``Strengths and weaknesses of quantum computing'', \emph{SIAM Journal on Computing} 26(5), 1997, pp.~1510--1523.
+\bibitem{nc} M.~A. Nielsen e I.~L. Chuang, \emph{Quantum Computation and Quantum Information}, Cambridge University Press, 2010, cap.~6.
+\bibitem{ibm} IBM Quantum, ``Grover's algorithm'' (tutorial), \url{https://quantum.cloud.ibm.com/docs/tutorials/grovers-algorithm}.
+\end{thebibliography}
 
 \end{document}
