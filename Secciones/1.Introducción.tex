@@ -1,12 +1,43 @@
 % ====================================================================
-%  Introducción
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  - Presentar la historia de Vision en dos o tres frases: la Gema de la Mente
-%    está escondida en una de N bóvedas y el sensor solo responde sí o no.
-%  - Decir qué se va a comparar (búsqueda clásica vs. Grover) y con qué
-%    medidas (consultas, puertas, profundidad, tiempo, fidelidad).
-%  - Anunciar en una frase la conclusión principal (se escribe al final).
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
+%  1. Introducción
 % ====================================================================
 
-\textit{[Por redactar]}
+En el universo de Marvel, Vision es un androide cuya mente proviene de la
+Gema de la Mente. Para este proyecto se plantea la siguiente situación: la
+gema fue escondida en una de $N$ bóvedas idénticas, y Vision cuenta con un
+sensor que, al apuntarlo a una bóveda, solo responde si la gema está ahí o
+no. El sensor no da ninguna otra pista, como la distancia a la gema o la
+dirección en la que se encuentra, y cada uso del sensor es costoso. Por eso
+interesa encontrar la gema usando el sensor el menor número de veces posible.
+
+Esta situación es un ejemplo del problema de \emph{búsqueda no
+estructurada}: las bóvedas no tienen ningún orden que ayude a descartar
+varias a la vez, así que la única forma de obtener información es preguntar
+por una bóveda concreta. Un computador clásico no puede hacer nada mejor que
+revisar las bóvedas una por una, lo que requiere en promedio cerca de $N/2$
+usos del sensor. En 1996, Lov Grover propuso un algoritmo cuántico que
+encuentra la bóveda correcta, con probabilidad cercana a $1$, usando el
+sensor solo alrededor de $\frac{\pi}{4}\sqrt{N}$ veces~\cite{grover96}. Para
+$N = 1\,000\,000$ de bóvedas, esto significa pasar de unas $500\,000$
+consultas a unas $785$.
+
+El objetivo de este trabajo es comparar la búsqueda clásica con el algoritmo
+de Grover, tanto en la teoría como en la práctica. La búsqueda clásica se
+implementa en Python y el algoritmo de Grover en Qiskit, y este último se
+ejecuta en un simulador ideal, en un simulador con un modelo de ruido de un
+computador cuántico de IBM y en hardware cuántico real a través de IBM
+Quantum. La comparación se hace en términos del número de consultas al
+sensor, el número de compuertas y la profundidad de los circuitos, el tiempo
+de ejecución y, en el caso cuántico, la fidelidad de los resultados frente a
+la simulación ideal. Con esto se busca ver hasta qué punto la ventaja teórica
+de Grover se mantiene en los computadores cuánticos que existen hoy.
+
+En la Sección~2 se formula el problema de manera formal. La Sección~3
+describe el algoritmo clásico de referencia y su complejidad, y las
+Secciones~4 y~5 describen el algoritmo de Grover y el origen de su ventaja.
+La Sección~6 presenta la implementación, la Sección~7 los resultados
+experimentales y la Sección~8 discute las limitaciones observadas.
+
+% PENDIENTE (escribir al final, cuando estén los resultados): una frase con
+% la conclusión principal, por ejemplo hasta qué número de qubits el
+% algoritmo sigue funcionando mejor que adivinar al azar en el hardware real.
