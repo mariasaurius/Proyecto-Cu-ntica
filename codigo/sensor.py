@@ -1,6 +1,5 @@
 """Proyecto -- Vision y la Gema: el sensor de Vision como función clásica.
 
-Equivale a los puntos 1.2 y 1.3 del Taller 2 (la función f y la caja con contador).
 Las bóvedas se numeran con enteros x = 0, ..., N - 1, con N = 2^n; en binario
 son las cadenas de n bits de la Sección 2 del informe.
 """

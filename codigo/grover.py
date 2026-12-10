@@ -1,6 +1,6 @@
 """Proyecto -- Vision y la Gema: algoritmo de Grover.
 
-Equivale al punto 2.2 del Taller 2 (descubrir). Igual que en el taller, la aguja
+El qubit de respuesta
 se prepara en |->, de modo que U_f|x>|-> = (-1)^f(x) |x>|->: la consulta actúa
 como el oráculo de fase O_f de la Sección 2. La diferencia con Bernstein-Vazirani
 es que aquí una consulta no basta: hay que alternar O_f con el difusor D unas
@@ -45,8 +45,8 @@ def circuito_grover(oraculo, k=None):
     if k is None:
         k = iteraciones_optimas(n)
     qc = QuantumCircuit(n + 1, n)
-    qc.x(n)                                # aguja: |0> -> |1>
-    qc.h(range(n + 1))                     # bóvedas: |s>; aguja: |1> -> |->
+    qc.x(n)                                # respuesta: |0> -> |1>
+    qc.h(range(n + 1))                     # bóvedas: |s>; respuesta: |1> -> |->
     qc.barrier()
     for _ in range(k):
         qc.append(oraculo, range(n + 1))   # una consulta, como un solo bloque U_f

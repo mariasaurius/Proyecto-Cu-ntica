@@ -1,7 +1,4 @@
-"""Proyecto -- Vision y la Gema: búsqueda clásica de referencia.
-
-Equivale al punto 1.3 del Taller 2 (descubrir_clasico).
-"""
+"""Proyecto -- Vision y la Gema: búsqueda clásica de referencia."""
 
 import random
 from sensor import crear_sensor

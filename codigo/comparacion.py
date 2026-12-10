@@ -1,6 +1,6 @@
 """Proyecto -- Vision y la Gema: prueba reproducible clásico vs. Grover.
 
-Equivale a la "Entrega" de la sección 2 del Taller 2: la misma gema w para las
+Usa la misma gema w para las
 dos estrategias, comprobación de que la encuentran y conteo de consultas.
 """
 

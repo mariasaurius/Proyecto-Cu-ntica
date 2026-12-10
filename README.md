@@ -7,19 +7,17 @@ La Gema de la Mente está escondida en una de N = 2ⁿ bóvedas y Vision tiene u
 
 ## Estructura
 
-El proyecto sigue la misma estructura del Taller 2 («La caja fuerte»), que el profesor indicó como modelo del proyecto.
-
-| Archivo | Contenido | Equivale en el Taller 2 a |
-|---|---|---|
-| `codigo/sensor.py` | Función de búsqueda `f(w, x)` y sensor con contador de consultas | 1.2 y `crear_caja` del 1.3 |
-| `codigo/clasico.py` | Búsqueda clásica `buscar_clasico(n, consultar)` | 1.3 |
-| `codigo/oraculo.py` | Puerta `U_f` del sensor: `construir_oraculo(n, w)` | 2.1 |
-| `codigo/grover.py` | Difusor, circuito de Grover y `buscar(oraculo)` en simulador ideal | 2.2 |
-| `codigo/comparacion.py` | Prueba reproducible: misma gema para ambos y conteo de consultas | Entrega de la sección 2 |
-| `codigo/hardware.py` | Ejecución en IBM Quantum (y ensayo con el ruido de `FakeMarrakesh`) | 3.1 a 3.3 |
-| `codigo/vision_grover.ipynb` | Notebook exploratorio inicial (gráficas de iteraciones y ruido) | |
-| `resultados/` | Figuras y resultados generados por el código | |
-| `main.tex`, `Secciones/`, `Config/`, `Imágenes/` | Informe en LaTeX (sincronizado con Overleaf; compilar con XeLaTeX) | |
+| Archivo | Contenido |
+|---|---|
+| `codigo/sensor.py` | Función de búsqueda `f(w, x)` y sensor con contador de consultas |
+| `codigo/clasico.py` | Búsqueda clásica `buscar_clasico(n, consultar)` |
+| `codigo/oraculo.py` | Puerta `U_f` del sensor: `construir_oraculo(n, w)` |
+| `codigo/grover.py` | Difusor, circuito de Grover y `buscar(oraculo)` en simulador ideal |
+| `codigo/comparacion.py` | Prueba reproducible: misma gema para ambos y conteo de consultas |
+| `codigo/hardware.py` | Ejecución en IBM Quantum (y ensayo con el ruido de `FakeMarrakesh`) |
+| `codigo/vision_grover.ipynb` | Notebook exploratorio inicial (gráficas de iteraciones y ruido) |
+| `resultados/` | Figuras y resultados generados por el código |
+| `main.tex`, `Secciones/`, `Config/`, `Imágenes/` | Informe en LaTeX (sincronizado con Overleaf; compilar con XeLaTeX) |
 
 ## Cómo reproducir
 

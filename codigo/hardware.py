@@ -1,8 +1,8 @@
 """Proyecto -- Vision y la Gema: Grover en hardware cuántico de IBM.
 
-Adaptado de punto_3_1.py del Taller 2. Ejecuta el circuito de Grover para varios
+Ejecuta el circuito de Grover para varios
 tamaños n en un mismo trabajo, con la gema en la bóveda "alternada" (bits 1 en
-q_0, q_2, q_4, ...), análoga a conectar los botones de índice impar del taller.
+q_0, q_2, q_4, ...).
 
 Uso:
     python hardware.py --estimar      # solo transpila y estima la duración (no envía nada)
@@ -11,7 +11,7 @@ Uso:
     python hardware.py --trabajo ID   # consultar el uso de QPU de un trabajo ya ejecutado
 
 La cuenta de IBM Quantum se guarda una sola vez en el computador (el token no va
-en este archivo), igual que en el taller.
+en este archivo).
 """
 
 import argparse
@@ -22,11 +22,10 @@ from oraculo import construir_oraculo
 from grover import circuito_grover, iteraciones_optimas, probabilidad_teorica
 
 # ---- Decisiones del experimento: se fijan ANTES de enviar el trabajo ----------
-# PENDIENTE (María Paula): decidir y justificar en el informe, como en el 3.1
-# del taller. El programa no envía nada a hardware mientras CRITERIO sea None.
+# PENDIENTE (María Paula): decidir y justificar en el informe. El programa no envía nada a hardware mientras CRITERIO sea None.
 CRITERIO = None                  # fracción mínima de aciertos satisfactoria, p. ej. 0.5
 DISPAROS = {2: 1000, 3: 1000}    # disparos por tamaño n (cada disparo es un intento)
-DISPOSITIVO = "ibm_marrakesh"    # el mismo del taller, para poder comparar
+DISPOSITIVO = "ibm_marrakesh"    # mismo dispositivo para todos los tamaños
 
 
 def gema(n):
