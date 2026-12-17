@@ -6,6 +6,12 @@
 % babel en español vuelve "activos" caracteres como < y >, lo que rompe
 % las flechas de TikZ (\draw[->]). Esta librería lo corrige.
 \usetikzlibrary{babel, calc, decorations.pathreplacing}
+% Gráficas de datos (curvas, puntos con barras de error) dentro del documento
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16, /pgf/number format/use comma}
+% Un poco de holgura al partir líneas, para que los nombres de archivos y
+% funciones (que no se pueden dividir) no se salgan del margen.
+\setlength{\emergencystretch}{2em}
 % Además desactivamos los atajos < y > del español (solo sirven para escribir
 % comillas «» con << >>), para que no interfieran con comparaciones en TikZ.
 \AtBeginDocument{\shorthandoff{<>}}

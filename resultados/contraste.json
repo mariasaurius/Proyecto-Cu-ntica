@@ -1,0 +1,148 @@
+{
+  "dispositivo": "fake_kingston",
+  "semilla": 2026,
+  "tamanos": [
+    {
+      "n": 2,
+      "bits": "01",
+      "disparos": 4000,
+      "bv": {
+        "consultas": 1,
+        "cz": 1,
+        "profundidad": 13,
+        "aciertos": 3976,
+        "fraccion": 0.994
+      },
+      "grover": {
+        "consultas": 1,
+        "cz": 7,
+        "profundidad": 34,
+        "aciertos": 3904,
+        "fraccion": 0.976
+      }
+    },
+    {
+      "n": 3,
+      "bits": "101",
+      "disparos": 4000,
+      "bv": {
+        "consultas": 1,
+        "cz": 2,
+        "profundidad": 14,
+        "aciertos": 3948,
+        "fraccion": 0.987
+      },
+      "grover": {
+        "consultas": 2,
+        "cz": 54,
+        "profundidad": 208,
+        "aciertos": 3359,
+        "fraccion": 0.83975
+      }
+    },
+    {
+      "n": 4,
+      "bits": "0101",
+      "disparos": 4000,
+      "bv": {
+        "consultas": 1,
+        "cz": 2,
+        "profundidad": 14,
+        "aciertos": 3894,
+        "fraccion": 0.9735
+      },
+      "grover": {
+        "consultas": 3,
+        "cz": 252,
+        "profundidad": 794,
+        "aciertos": 2421,
+        "fraccion": 0.60525
+      }
+    },
+    {
+      "n": 5,
+      "bits": "10101",
+      "disparos": 4000,
+      "bv": {
+        "consultas": 1,
+        "cz": 3,
+        "profundidad": 15,
+        "aciertos": 3873,
+        "fraccion": 0.96825
+      },
+      "grover": {
+        "consultas": 4,
+        "cz": 733,
+        "profundidad": 1915,
+        "aciertos": 1042,
+        "fraccion": 0.2605
+      }
+    },
+    {
+      "n": 6,
+      "bits": "010101",
+      "disparos": 4000,
+      "bv": {
+        "consultas": 1,
+        "cz": 3,
+        "profundidad": 15,
+        "aciertos": 3854,
+        "fraccion": 0.9635
+      },
+      "grover": {
+        "consultas": 6,
+        "cz": 2090,
+        "profundidad": 4739,
+        "aciertos": 143,
+        "fraccion": 0.03575
+      }
+    }
+  ],
+  "todos_unos": [
+    {
+      "n": 2,
+      "bits": "11",
+      "disparos": 4000,
+      "cz": 2,
+      "profundidad": 14,
+      "aciertos": 3954,
+      "fraccion": 0.9885
+    },
+    {
+      "n": 3,
+      "bits": "111",
+      "disparos": 4000,
+      "cz": 3,
+      "profundidad": 15,
+      "aciertos": 3928,
+      "fraccion": 0.982
+    },
+    {
+      "n": 4,
+      "bits": "1111",
+      "disparos": 4000,
+      "cz": 7,
+      "profundidad": 22,
+      "aciertos": 3855,
+      "fraccion": 0.96375
+    },
+    {
+      "n": 5,
+      "bits": "11111",
+      "disparos": 4000,
+      "cz": 11,
+      "profundidad": 37,
+      "aciertos": 3777,
+      "fraccion": 0.94425
+    },
+    {
+      "n": 6,
+      "bits": "111111",
+      "disparos": 4000,
+      "cz": 15,
+      "profundidad": 43,
+      "aciertos": 3636,
+      "fraccion": 0.909
+    }
+  ]
+}

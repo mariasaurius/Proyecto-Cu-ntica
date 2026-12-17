@@ -1,0 +1,324 @@
+{
+  "dispositivo": "ibm_kingston",
+  "trabajo": "dci3ehe3bgfs73dmvoeg",
+  "estado": "terminado",
+  "criterio": 0.5,
+  "prediccion": "Bernstein-Vazirani cumple el criterio en todos los tama\u00f1os, tambi\u00e9n en los que Grover no lo cumpli\u00f3",
+  "semilla": 2026,
+  "retardo_entre_disparos_s": 0.00025,
+  "calibracion_medianas": {
+    "error_cz": 0.0017391040621282244,
+    "error_sx": 0.00024061028542528387,
+    "error_measure": 0.00946044921875,
+    "t1_s": 0.0002685568419483369,
+    "t2_s": 0.0001403148089752646
+  },
+  "uso_qpu_estimado_s": 5.049151999999999,
+  "tamanos": [
+    {
+      "n": 2,
+      "s": 1,
+      "bits": "01",
+      "consultas": 1,
+      "disparos": 4000,
+      "puertas": {
+        "rz": 13,
+        "sx": 7,
+        "barrier": 2,
+        "measure": 2,
+        "cz": 1
+      },
+      "cz": 1,
+      "profundidad": 13,
+      "duracion_por_disparo_s": 2.3759999999999998e-06,
+      "qubits_fisicos": [
+        95,
+        149,
+        94
+      ],
+      "p_sin_error": 0.9924104291007164,
+      "p_estimada": 0.9943078218255373,
+      "aciertos": 3859,
+      "fraccion": 0.96475,
+      "ic95": [
+        0.9590350421720716,
+        0.9704649578279284
+      ],
+      "azar": 0.25,
+      "cumple_criterio": true,
+      "conteos": {
+        "01": 3859,
+        "00": 81,
+        "11": 59,
+        "10": 1
+      },
+      "grover": {
+        "consultas": 1,
+        "cz": 7,
+        "profundidad": 34,
+        "aciertos": 3737,
+        "fraccion": 0.93425,
+        "ic95": [
+          0.9265692167863557,
+          0.9419307832136443
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "s": 5,
+      "bits": "101",
+      "consultas": 1,
+      "disparos": 4000,
+      "puertas": {
+        "rz": 17,
+        "sx": 9,
+        "measure": 3,
+        "barrier": 2,
+        "cz": 2
+      },
+      "cz": 2,
+      "profundidad": 14,
+      "duracion_por_disparo_s": 2.444e-06,
+      "qubits_fisicos": [
+        42,
+        95,
+        40,
+        41
+      ],
+      "p_sin_error": 0.9846105733770959,
+      "p_estimada": 0.9865342517049589,
+      "aciertos": 3744,
+      "fraccion": 0.936,
+      "ic95": [
+        0.9284150279104008,
+        0.9435849720895993
+      ],
+      "azar": 0.125,
+      "cumple_criterio": true,
+      "conteos": {
+        "101": 3744,
+        "100": 127,
+        "111": 49,
+        "001": 56,
+        "000": 22,
+        "110": 1,
+        "011": 1
+      },
+      "grover": {
+        "consultas": 2,
+        "cz": 54,
+        "profundidad": 210,
+        "aciertos": 2447,
+        "fraccion": 0.61175,
+        "ic95": [
+          0.5966468061399253,
+          0.6268531938600748
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "s": 5,
+      "bits": "0101",
+      "consultas": 1,
+      "disparos": 4000,
+      "puertas": {
+        "rz": 21,
+        "sx": 11,
+        "measure": 4,
+        "barrier": 2,
+        "cz": 2
+      },
+      "cz": 2,
+      "profundidad": 14,
+      "duracion_por_disparo_s": 2.444e-06,
+      "qubits_fisicos": [
+        36,
+        67,
+        42,
+        149,
+        41
+      ],
+      "p_sin_error": 0.9791298567867838,
+      "p_estimada": 0.9804342407376098,
+      "aciertos": 3566,
+      "fraccion": 0.8915,
+      "ic95": [
+        0.8818616738434518,
+        0.9011383261565481
+      ],
+      "azar": 0.0625,
+      "cumple_criterio": true,
+      "conteos": {
+        "0101": 3566,
+        "0100": 127,
+        "0001": 115,
+        "1101": 90,
+        "0111": 69,
+        "0000": 17,
+        "0011": 2,
+        "1100": 5,
+        "0110": 2,
+        "1111": 2,
+        "1001": 5
+      },
+      "grover": {
+        "consultas": 3,
+        "cz": 252,
+        "profundidad": 787,
+        "aciertos": 692,
+        "fraccion": 0.173,
+        "ic95": [
+          0.16127799554683583,
+          0.18472200445316414
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "s": 21,
+      "bits": "10101",
+      "consultas": 1,
+      "disparos": 4000,
+      "puertas": {
+        "rz": 25,
+        "sx": 13,
+        "measure": 5,
+        "cz": 3,
+        "barrier": 2
+      },
+      "cz": 3,
+      "profundidad": 15,
+      "duracion_por_disparo_s": 2.512e-06,
+      "qubits_fisicos": [
+        42,
+        149,
+        40,
+        67,
+        36,
+        41
+      ],
+      "p_sin_error": 0.9734117994728568,
+      "p_estimada": 0.9742426807393301,
+      "aciertos": 3444,
+      "fraccion": 0.861,
+      "ic95": [
+        0.8502790060348865,
+        0.8717209939651135
+      ],
+      "azar": 0.03125,
+      "cumple_criterio": true,
+      "conteos": {
+        "00101": 147,
+        "10101": 3444,
+        "10100": 111,
+        "00000": 19,
+        "11101": 82,
+        "10011": 1,
+        "10111": 114,
+        "10001": 50,
+        "00111": 5,
+        "00001": 11,
+        "11001": 2,
+        "00100": 3,
+        "10110": 1,
+        "00011": 1,
+        "01101": 2,
+        "00010": 1,
+        "11111": 2,
+        "00110": 1,
+        "10000": 3
+      },
+      "grover": {
+        "consultas": 4,
+        "cz": 733,
+        "profundidad": 1899,
+        "aciertos": 226,
+        "fraccion": 0.0565,
+        "ic95": [
+          0.049344808660839325,
+          0.06365519133916069
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "s": 21,
+      "bits": "010101",
+      "consultas": 1,
+      "disparos": 4000,
+      "puertas": {
+        "rz": 29,
+        "sx": 15,
+        "measure": 6,
+        "cz": 3,
+        "barrier": 2
+      },
+      "cz": 3,
+      "profundidad": 15,
+      "duracion_por_disparo_s": 2.512e-06,
+      "qubits_fisicos": [
+        42,
+        149,
+        40,
+        128,
+        36,
+        67,
+        41
+      ],
+      "p_sin_error": 0.9688079909806133,
+      "p_estimada": 0.9692953661215412,
+      "aciertos": 3416,
+      "fraccion": 0.854,
+      "ic95": [
+        0.8430571249847217,
+        0.8649428750152782
+      ],
+      "azar": 0.015625,
+      "cumple_criterio": true,
+      "conteos": {
+        "010101": 3416,
+        "010000": 3,
+        "010100": 100,
+        "110101": 82,
+        "010111": 114,
+        "000101": 115,
+        "011101": 61,
+        "010001": 52,
+        "010110": 7,
+        "000000": 13,
+        "000001": 16,
+        "011001": 2,
+        "001101": 2,
+        "011111": 2,
+        "000110": 1,
+        "010011": 3,
+        "100101": 2,
+        "000100": 5,
+        "110111": 2,
+        "010010": 1,
+        "110100": 1
+      },
+      "grover": {
+        "consultas": 6,
+        "cz": 2090,
+        "profundidad": 4750,
+        "aciertos": 85,
+        "fraccion": 0.02125,
+        "ic95": [
+          0.016780680211150697,
+          0.025719319788849306
+        ]
+      }
+    }
+  ],
+  "trabajo_grover": "dci0i2e3bgfs73dmr150",
+  "prediccion_cumplida": true,
+  "uso_qpu_s": 8,
+  "tiempos": {
+    "created": "2026-12-17T19:25:57.750739Z",
+    "finished": "2026-12-17T19:26:19.514368Z",
+    "running": "2026-12-17T19:25:59.032505Z"
+  }
+}

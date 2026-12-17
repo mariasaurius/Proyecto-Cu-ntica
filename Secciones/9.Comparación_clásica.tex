@@ -1,16 +1,254 @@
-% ====================================================================
-%  9. Comparación con el algoritmo clásico
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  - Para las mismas w de la Sección 8: consultas por intento (N - 1 en el
-%    peor caso contra k de Grover) y frecuencia de éxito (1 contra la
-%    medida en hardware).
-%  - Tiempo por búsqueda clásica medido en Python, diciendo qué incluye la
-%    medición.
-%  - Latencia d por consulta: desde qué d el tiempo clásico supera la
-%    duración de un disparo cuántico, predicho y comprobado con
-%    time.sleep(d).
-%  - Discutirlo junto con la frecuencia de aciertos.
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
-% ====================================================================
+Con las mismas gemas de la Sección~\ref{sec:hardware} se ejecutó la
+búsqueda exhaustiva de la Sección~\ref{sec:clasico}, para comparar los dos
+algoritmos en tres aspectos: el número de consultas, la frecuencia con la
+que encuentran la gema y el tiempo que tardan. Todos los valores de esta
+sección los produce el programa \texttt{tiempos.py}, que toma la fracción
+de aciertos y la duración de los circuitos de la ronda principal en
+\texttt{ibm\_kingston}.
 
-\textit{[Por redactar]}
+\subsection*{Consultas y aciertos}
+
+La búsqueda clásica encuentra la gema en todas las ejecuciones, de modo que
+su frecuencia de aciertos es $1$. El precio es el número de consultas:
+$N - 1$ en el peor caso y $\frac{(N-1)(N+2)}{2N}$ en promedio, según la
+ecuación~\eqref{eq:promedio}. El algoritmo de Grover hace solo $k$
+consultas, pero un disparo encuentra la gema con una probabilidad $p$ menor
+o igual que $1$: la probabilidad teórica $P_k$ cuando no hay ruido, y la
+fracción de aciertos $\hat{p}$ cuando lo hay. Para comparar los dos
+algoritmos en las mismas condiciones se considera la búsqueda cuántica
+repetida hasta acertar. Después de cada disparo se usa el sensor una vez
+más, de forma clásica, para comprobar si la bóveda medida tiene la gema, y
+si no la tiene se ejecuta de nuevo el circuito. Cada intento cuesta
+entonces $k + 1$ consultas. Como los intentos son independientes, el número
+de intentos hasta el primer acierto es una variable geométrica con media
+$1/p$, y el número esperado de consultas es
+\begin{equation}\label{eq:consultas-esperadas}
+  \frac{k + 1}{p}.
+\end{equation}
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{ccccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Búsqueda clásica}
+   & \multicolumn{4}{c}{Grover repetido hasta acertar} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+$n$ & $N$ & Con la gema & Peor caso & Promedio
+    & $k$ & $(k+1)/P_k$ & $\hat{p}$ (\percentsign) & $(k+1)/\hat{p}$ \\
+\midrule
+2 & 4  & 2  & 3  & 2{,}25  & 1 & 2{,}00 & 93{,}4 & 2{,}14   \\
+3 & 8  & 6  & 7  & 4{,}38  & 2 & 3{,}17 & 61{,}2 & 4{,}90   \\
+4 & 16 & 6  & 15 & 8{,}44  & 3 & 4{,}16 & 17{,}3 & 23{,}12  \\
+5 & 32 & 22 & 31 & 16{,}47 & 4 & 5{,}00 & 5{,}7  & 88{,}50  \\
+6 & 64 & 22 & 63 & 32{,}48 & 6 & 7{,}02 & 2{,}1  & 329{,}41 \\
+\bottomrule
+\end{tabular}
+\caption{Consultas de la búsqueda clásica, que revisa las bóvedas en el
+orden $0, 1, \dots, N - 1$: con la gema del experimento ($w = 1$, $5$, $5$,
+$21$ y $21$, que se encuentra con $w + 1$ consultas), en el peor caso y en
+promedio. Consultas esperadas del algoritmo de Grover repetido hasta
+acertar: sin ruido y con la fracción de aciertos $\hat{p}$ medida en
+\texttt{ibm\_kingston}.}
+\label{tab:consultas}
+\end{table}
+
+El Cuadro~\ref{tab:consultas} reúne estas cantidades. Sin ruido, el
+algoritmo de Grover necesita menos consultas que el promedio clásico en
+todos los tamaños, y la diferencia crece con $n$: con $n = 6$ son cerca de
+$7$ consultas frente a $32{,}5$. Con las fracciones de aciertos medidas en
+el dispositivo, la ventaja casi desaparece. Con $n = 2$ se esperan $2{,}14$
+consultas frente a $2{,}25$ del promedio clásico, y con $n = 3$ se esperan
+$4{,}90$, más que el promedio clásico ($4{,}38$) aunque menos que el peor
+caso ($7$). Desde $n = 4$, el algoritmo repetido hasta acertar necesita más
+consultas que el peor caso clásico: $23{,}1$ frente a $15$ con $n = 4$, y
+unas $329$ frente a $63$ con $n = 6$, diez veces el promedio clásico.
+Cuando la fracción de aciertos se acerca al azar, repetir el circuito
+cuesta más que revisar todas las bóvedas. Los tamaños en los que el
+algoritmo de Grover necesita menos consultas que el peor caso clásico son
+los mismos que cumplen el criterio de éxito de la
+Sección~\ref{sec:hardware}.
+
+\subsection*{Tiempo de una búsqueda clásica}
+
+El tiempo de una búsqueda clásica, $t_c$, se midió en un computador
+portátil con procesador Intel Core i5-1135G7 y Python~3.14. La medición
+incluye la llamada a \texttt{buscar\_clasico}, es decir, las consultas al
+sensor, cada una con el cálculo de $f(x)$, y el recorrido de las bóvedas.
+No incluye la creación del sensor, el arranque de Python ni la impresión de
+resultados. Como una sola búsqueda dura apenas unos microsegundos, se
+cronometra con \texttt{time.perf\_counter} una tanda de cientos o miles de
+búsquedas seguidas y el tiempo total se divide por el número de búsquedas.
+La tanda se repite en $40$ rondas, alternando los tamaños, y de cada
+medición se toma el mínimo de las rondas, porque los demás programas que
+usan el computador solo pueden alargar un tiempo y nunca acortarlo. Se
+midieron dos casos: el peor, con la gema en la última bóveda del recorrido,
+y el promedio sobre las $N$ posiciones posibles de la gema.
+
+Este tiempo se compara con $t_q$, la duración estimada de un disparo del
+circuito de Grover que se ejecutó en el dispositivo
+(Sección~\ref{sec:hardware}). Los resultados están en el
+Cuadro~\ref{tab:tiempos}. Sin ninguna espera adicional, la búsqueda clásica
+es más rápida que un disparo en todos los tamaños: con $n = 6$ revisa las
+bóvedas en $12{,}7$ microsegundos, lo que equivale a unos cinco millones de
+consultas por segundo, mientras que un disparo dura $166{,}3$
+microsegundos. Estos tiempos cambian hasta en un $20\%$ de una ejecución a
+otra, según lo ocupado que esté el computador, pero su orden de magnitud se
+mantiene.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+ & \multicolumn{2}{c}{$t_c$ (\unit{\micro\second})} &
+ & \multicolumn{2}{c}{$d^*$ (\unit{\micro\second})} \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+$n$ & Peor caso & Promedio & $t_q$ (\unit{\micro\second})
+    & Peor caso & Promedio \\
+\midrule
+2 & 1{,}17  & 0{,}91 & 3{,}04   & 0{,}62 & 0{,}95 \\
+3 & 1{,}86  & 1{,}31 & 8{,}60   & 0{,}96 & 1{,}67 \\
+4 & 3{,}32  & 2{,}04 & 28{,}72  & 1{,}69 & 3{,}16 \\
+5 & 6{,}22  & 3{,}62 & 67{,}67  & 1{,}98 & 3{,}89 \\
+6 & 12{,}70 & 6{,}59 & 166{,}25 & 2{,}44 & 4{,}92 \\
+\bottomrule
+\end{tabular}
+\caption{Tiempo de una búsqueda clásica $t_c$, duración de un disparo del
+circuito de Grover $t_q$ y latencia por consulta $d^*$ a partir de la cual
+la búsqueda clásica tarda más que un disparo.}
+\label{tab:tiempos}
+\end{table}
+
+\subsection*{Latencia por consulta}
+
+La comparación cambia si usar el sensor toma tiempo. Si cada consulta
+clásica tiene una latencia adicional de $d$ segundos, por ejemplo porque el
+sensor está en otro lugar y hay que esperar su respuesta, una búsqueda que
+hace $q$ consultas tarda $t_c + q\,d$. Ese tiempo supera la duración de un
+disparo cuando
+\begin{equation}\label{eq:umbral}
+  d > d^* = \frac{t_q - t_c}{q},
+\end{equation}
+donde $q = N - 1$ en el peor caso y $q = \frac{(N-1)(N+2)}{2N}$ en
+promedio. Las dos últimas columnas del Cuadro~\ref{tab:tiempos} son esta
+predicción, calculada con los tiempos medidos sin espera: el umbral $d^*$
+está entre $0{,}6$ y $2{,}4$ microsegundos en el peor caso y entre $0{,}9$
+y $4{,}9$ en promedio. Basta entonces con que cada consulta cueste unos
+pocos microsegundos para que una búsqueda clásica tarde más que un disparo
+del circuito.
+
+La predicción se comprobó poniendo la espera dentro de la función
+\texttt{consultar}. Primero se usó \texttt{time.sleep(d)} con $d$ igual a
+$10^{-7}$, $10^{-6}$, $10^{-5}$, $10^{-4}$ y $10^{-3}$ segundos. En todos
+los tamaños, la menor espera ensayada, $10^{-7}$ segundos, ya produce el
+cruce: la búsqueda pasa a tardar más de $1{,}5$ milisegundos con $n = 2$ y
+más de $30$ con $n = 6$, muy por encima de $t_q$. Sin embargo, esta
+comprobación dice poco sobre el umbral, porque \texttt{time.sleep} no puede
+esperar un tiempo tan corto: en este computador, la llamada
+\texttt{time.sleep(1e-7)} tarda en realidad unos $0{,}6$ milisegundos,
+cientos de veces el umbral predicho. Con \texttt{time.sleep}, cualquier
+espera positiva hace que la búsqueda clásica sea más lenta que un disparo.
+
+Para ensayar esperas del tamaño del umbral se usó una espera activa, es
+decir, un ciclo que lee el reloj hasta que pasan $d$ segundos. Esta espera
+tiene un costo propio $c$, el de leer el reloj, que se paga incluso con
+$d = 0$ y que se midió en $0{,}21$ microsegundos por consulta. El cruce se
+espera entonces cuando $d > d^* - c$. Se ensayaron, en el peor caso,
+esperas iguales a $0{,}25$, $0{,}5$, $1$, $2$ y $4$ veces el umbral $d^*$
+de cada tamaño. El Cuadro~\ref{tab:espera} muestra el tiempo por búsqueda
+en cada ensayo.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{ccccccccc}
+\toprule
+ & & & \multicolumn{5}{c}{Tiempo por búsqueda (\unit{\micro\second}) con espera $d$} & \\
+\cmidrule(lr){4-8}
+$n$ & $d^*$ (\unit{\micro\second}) & $d^* - c$ (\unit{\micro\second})
+    & $0{,}25\,d^*$ & $0{,}5\,d^*$ & $d^*$ & $2\,d^*$ & $4\,d^*$
+    & $t_q$ (\unit{\micro\second}) \\
+\midrule
+2 & 0{,}62 & 0{,}42 & 2{,}08  & 2{,}65   & \textbf{3{,}50}   & \textbf{5{,}47}   & \textbf{9{,}51}   & 3{,}04   \\
+3 & 0{,}96 & 0{,}76 & 4{,}58  & 5{,}86   & \textbf{9{,}53}   & \textbf{16{,}57}  & \textbf{30{,}84}  & 8{,}60   \\
+4 & 1{,}69 & 1{,}49 & 12{,}36 & 20{,}18  & \textbf{31{,}29}  & \textbf{56{,}86}  & \textbf{108{,}65} & 28{,}72  \\
+5 & 1{,}98 & 1{,}78 & 24{,}37 & 40{,}14  & \textbf{71{,}54}  & \textbf{133{,}77} & \textbf{266{,}06} & 67{,}67  \\
+6 & 2{,}44 & 2{,}23 & 62{,}71 & 100{,}48 & \textbf{182{,}22} & \textbf{335{,}05} & \textbf{659{,}97} & 166{,}25 \\
+\bottomrule
+\end{tabular}
+\caption{Tiempo de una búsqueda clásica en el peor caso cuando cada
+consulta espera $d$ con espera activa. En negrilla, los tiempos que superan
+la duración de un disparo $t_q$.}
+\label{tab:espera}
+\end{table}
+
+En los cinco tamaños el resultado es el predicho. Con esperas de
+$0{,}25\,d^*$ y $0{,}5\,d^*$, que son menores que $d^* - c$, la búsqueda
+clásica sigue siendo más rápida que un disparo, y con $d^*$ o más lo
+supera. La menor espera ensayada que produce el cruce es $d^*$ en todos los
+tamaños, entre $0{,}6$ y $2{,}4$ microsegundos. Como el reloj del
+computador tiene una resolución de $0{,}1$ microsegundos, las esperas
+menores que un microsegundo son solo aproximadas.
+
+\subsection*{El efecto de la fracción de aciertos}
+
+El umbral $d^*$ compara una búsqueda clásica, que siempre encuentra la
+gema, con un solo disparo, que la encuentra con probabilidad $p$. Si el
+circuito se repite hasta acertar, se necesitan en promedio $1/p$ disparos,
+y después de cada uno hay que usar el sensor una vez para comprobar el
+resultado, de modo que esa consulta también paga la latencia $d$. El tiempo
+esperado hasta encontrar la gema es entonces $(t_q + d)/p$, y la búsqueda
+clásica, que tarda $t_c + q\,d$, es más lenta cuando
+\begin{equation}\label{eq:umbral-aciertos}
+  d > \frac{t_q/p - t_c}{q - 1/p},
+\end{equation}
+siempre que $q > 1/p$. Si $q \leq 1/p$, es decir, si el circuito necesita
+en promedio más repeticiones que consultas hace la búsqueda clásica, no hay
+ninguna latencia a partir de la cual convenga el algoritmo cuántico. El
+Cuadro~\ref{tab:umbral-aciertos} muestra este umbral con las fracciones de
+aciertos medidas en \texttt{ibm\_kingston}.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+ & & & & \multicolumn{2}{c}{Umbral de $d$ (\unit{\micro\second})} \\
+\cmidrule(lr){5-6}
+$n$ & $\hat{p}$ (\percentsign) & $1/\hat{p}$
+    & $t_q/\hat{p}$ (\unit{\micro\second}) & Peor caso & Promedio \\
+\midrule
+2 & 93{,}4 & 1{,}07  & 3{,}25    & 1{,}08   & 1{,}99  \\
+3 & 61{,}2 & 1{,}63  & 14{,}06   & 2{,}28   & 4{,}65  \\
+4 & 17{,}3 & 5{,}78  & 166{,}03  & 17{,}65  & 61{,}72 \\
+5 & 5{,}7  & 17{,}70 & 1197{,}66 & 89{,}58  & no hay  \\
+6 & 2{,}1  & 47{,}06 & 7823{,}62 & 489{,}98 & no hay  \\
+\bottomrule
+\end{tabular}
+\caption{Algoritmo de Grover repetido hasta acertar, con la fracción de
+aciertos $\hat{p}$ medida en \texttt{ibm\_kingston}: número esperado de
+disparos $1/\hat{p}$, tiempo de circuito hasta el primer acierto
+$t_q/\hat{p}$ y latencia por consulta a partir de la cual la búsqueda
+clásica tarda más, frente a su peor caso y a su promedio.}
+\label{tab:umbral-aciertos}
+\end{table}
+
+Con $n = 2$ y $n = 3$ el umbral cambia poco: en el peor caso pasa de
+$0{,}6$ a $1{,}1$ microsegundos y de $1{,}0$ a $2{,}3$. Parte de ese cambio
+no viene de los aciertos sino de la consulta de comprobación: aunque el
+circuito acertara siempre ($p = 1$), el umbral sería $(t_q - t_c)/(q - 1)$,
+que con $n = 2$ vale $0{,}94$ microsegundos. Desde $n = 4$ el umbral sube
+con rapidez, a $17{,}7$ microsegundos con $n = 4$, a $89{,}6$ con $n = 5$ y
+a $490$ con $n = 6$, unas $200$ veces el umbral que se obtiene con un solo
+disparo. Frente al promedio clásico, con $n = 5$ y $n = 6$ no hay umbral:
+el circuito tendría que repetirse en promedio $17{,}7$ y $47{,}1$ veces,
+más que las $16{,}5$ y $32{,}5$ consultas que hace en promedio la búsqueda
+clásica. El ruido, entonces, no solo reduce los aciertos: también aumenta
+el costo por consulta a partir del cual conviene el algoritmo cuántico, y
+desde cierto tamaño hace que no convenga con ningún costo.
+
+La duración $t_q$ tampoco es todo el tiempo que gasta el dispositivo. Entre
+un disparo y el siguiente hay una pausa de $250$ microsegundos, mayor que
+la duración de cualquiera de estos circuitos, y el servicio tarda además en
+devolver los resultados de cada trabajo. En la ronda principal, los
+$20\,000$ disparos suman $1{,}1$ segundos de circuito, pero el trabajo
+consumió $9$ segundos del procesador y tardó $40$ segundos entre el envío
+y el resultado. Estas diferencias entre el número de consultas y el tiempo
+real se discuten en la Sección~\ref{sec:limitaciones}.

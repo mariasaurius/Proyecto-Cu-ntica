@@ -1,9 +1,35 @@
-% ====================================================================
-%  Conclusiones
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  - Tres o cuatro frases: qué se mostró, qué se observó, qué limita hoy la
-%    ventaja de Grover.
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
-% ====================================================================
+En este trabajo se comparó la búsqueda clásica con el algoritmo de Grover
+en el problema de encontrar una gema escondida en una de $N = 2^n$ bóvedas
+con un sensor que solo responde sí o no. En el modelo de consultas la
+ventaja cuántica es clara. Toda estrategia clásica que garantice encontrar
+la gema necesita $N - 1$ consultas en el peor caso, mientras que el
+algoritmo de Grover la encuentra con probabilidad cercana a $1$ usando
+$\lfloor \frac{\pi}{4}\sqrt{N} \rfloor$ consultas. La razón es que cada
+iteración gira el estado un ángulo $2\theta$ hacia $\ket{w}$, de modo
+que, mientras el ángulo es pequeño, la amplitud de la bóveda correcta crece
+de manera proporcional al número de consultas y su probabilidad crece como
+el cuadrado. En el simulador ideal,
+la fracción de aciertos coincidió con la probabilidad teórica
+$\sin^2((2k+1)\theta)$ para $n = 2$ a $6$.
 
-\textit{[Por redactar]}
+En un procesador con ruido la situación es otra. En \texttt{ibm\_kingston},
+la fracción de aciertos fue de $93{,}4\%$ con $n = 2$, de $61{,}2\%$ con
+$n = 3$, de $17{,}3\%$ con $n = 4$ y de $2{,}1\%$ con $n = 6$, y el
+criterio de éxito del $50\%$ solo se cumplió hasta $n = 3$, un tamaño menos
+de lo que predecía el ensayo con ruido simulado. Lo que limita al algoritmo
+no es el número de consultas, que apenas pasa de $1$ a $6$, sino el tamaño
+del circuito después de transpilarlo, que pasa de $7$ a $2090$ compuertas
+\texttt{cz}. En el mismo dispositivo, un circuito corto de
+Bernstein--Vazirani, con $3$ compuertas \texttt{cz} y el mismo número de
+qubits, encontró su cadena en el $85{,}4\%$ de los disparos con $n = 6$.
+Tampoco hay ventaja en tiempo de reloj para estos tamaños: una
+búsqueda clásica en Python dura menos que un disparo del circuito, y el
+algoritmo cuántico solo compensa cuando cada consulta es costosa: más de
+unos pocos microsegundos con $n = 2$ y $n = 3$, y decenas o cientos de
+microsegundos desde $n = 4$, donde la fracción de aciertos es baja.
+
+La ventaja del algoritmo de Grover es real, pero es una ventaja en número
+de consultas, es cuadrática y depende de ejecutar sin errores un circuito
+que crece rápidamente con $n$. Aprovecharla en problemas de tamaño útil
+requiere computadores cuánticos con tasas de error mucho menores que las
+actuales.

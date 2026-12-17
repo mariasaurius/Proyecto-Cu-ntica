@@ -1,23 +1,507 @@
-% ====================================================================
-%  8. Experimento en hardware cuántico
-%  Código: codigo/hardware.py
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  - Diseño, fijado ANTES de enviar: criterio de éxito (CRITERIO en
-%    hardware.py, que no envía nada mientras valga None), disparos por
-%    tamaño y dispositivo (ibm_marrakesh). Justificar
-%    el criterio frente al azar (1/N) y frente a la simulación con ruido.
-%  - Tamaños: la gema en la bóveda alternada 1, 101, 0101, ... (bits 1 en
-%    q_0, q_2, ...). Usar --estimar para ver la
-%    duración antes de gastar QPU.
-%  - Tabla por n: puertas de dos qubits (cz), profundidad, duración por
-%    disparo, disparos, aciertos, fracción e intervalo de 95 % de confianza.
-%  - Gráficas en función de n: fracción de aciertos (ideal, ruido simulado,
-%    hardware y azar) y duración por disparo.
-%  - Uso total de QPU sumando los trabajos.
-%  - Opcional: fidelidad entre la distribución ideal y la medida
-%    (qiskit.quantum_info.hellinger_fidelity).
-%  Cada tabla o figura debe ir acompañada de un párrafo que la interprete.
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
-% ====================================================================
+En el simulador ideal todas las compuertas son perfectas. En un computador
+cuántico real, cada operación tiene una probabilidad pequeña de fallar y
+los qubits pierden su estado con el tiempo, de modo que la fracción de
+intentos que encuentra la gema es menor que la probabilidad teórica. En
+esta sección se mide cuánto menor es. Primero se describe lo que le ocurre
+al circuito cuando se adapta al dispositivo, luego se ensaya el experimento
+en un simulador que imita su ruido y se fija el diseño del experimento, y
+al final se presentan los resultados de la ejecución en el dispositivo
+real.
 
-\textit{[Por redactar]}
+\subsection*{Del circuito ideal al dispositivo}
+
+El dispositivo que se usa es \texttt{ibm\_kingston}, un procesador de IBM
+de $156$ qubits. Como cualquier procesador real, tiene dos restricciones
+que el circuito de la Figura~\ref{fig:qiskit} no respeta. La primera es que
+solo ejecuta un conjunto pequeño de compuertas, llamadas \emph{nativas}:
+sobre un qubit, las compuertas $X$, $\sqrt{X}$ y las rotaciones alrededor
+del eje $z$; sobre dos qubits, únicamente la compuerta $Z$ controlada, que
+en Qiskit se llama \texttt{cz}. La segunda es que una \texttt{cz} solo se
+puede aplicar entre dos qubits que estén conectados físicamente, y en este
+procesador cada qubit está conectado con tres vecinos como máximo. Por eso,
+antes de ejecutar un circuito hay que \emph{transpilarlo}: los bloques
+$U_f$ y $D$ se descomponen en compuertas nativas, a cada qubit del circuito
+se le asigna un qubit físico y, cuando dos qubits que deben interactuar no
+son vecinos, se agregan compuertas que intercambian estados hasta
+acercarlos. El resultado es un circuito equivalente al original, pero mucho
+más largo.
+
+El costo de un circuito transpilado se resume en tres cantidades: el número
+de compuertas \texttt{cz}, la \emph{profundidad}, que es el número de capas
+de compuertas que hay que aplicar una después de otra, y la duración de un
+disparo, que Qiskit estima a partir de la duración calibrada de cada
+operación del dispositivo. Las tres importan porque de ellas depende el
+ruido. Según la calibración de \texttt{ibm\_kingston} incluida en
+\texttt{qiskit-ibm-runtime}, una \texttt{cz} falla cerca del $0{,}18\%$ de
+las veces, unas ocho veces lo que falla una compuerta de un qubit
+($0{,}024\%$), y la medición
+de un qubit da el valor equivocado cerca del $1\%$ de las veces. Además, un
+qubit no conserva su estado indefinidamente: los tiempos $T_1$ y $T_2$, que
+indican cuánto tarda un qubit en perder su energía y su fase, son de unos
+$280$ y $140$ microsegundos en este dispositivo. Un circuito con muchas
+\texttt{cz}, o cuya duración se acerque a esos tiempos, termina con los
+qubits en un estado distinto del que predice la teoría.
+
+El Cuadro~\ref{tab:transpilado} muestra estas cantidades para los circuitos
+de Grover de $n = 2$ a $6$. Se obtiene con el comando
+\texttt{python hardware.py -{}-estimar -{}-ronda principal}, que transpila
+los circuitos con el nivel de optimización más alto de Qiskit y con una
+semilla fija ($2026$), para que el resultado sea el mismo en cada
+ejecución. En cada tamaño la gema se puso en la bóveda cuyos bits se
+alternan, empezando por un $1$ en $q_0$, de modo que cerca de la mitad de
+los bits de $w$ valen $1$ en todos los tamaños.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{cccccccc}
+\toprule
+$n$ & $w$ & $k$ & \texttt{cz} & Profundidad & Duración (\unit{\micro\second})
+    & $p_0$ (\percentsign) & $p_{\text{est}}$ (\percentsign) \\
+\midrule
+2 & \texttt{01}     & 1 & 7    & 34   & 3{,}14   & 97{,}7 & 98{,}3 \\
+3 & \texttt{101}    & 2 & 54   & 208  & 8{,}70   & 89{,}0 & 85{,}5 \\
+4 & \texttt{0101}   & 3 & 252  & 794  & 28{,}98  & 63{,}1 & 63{,}0 \\
+5 & \texttt{10101}  & 4 & 733  & 1915 & 67{,}99  & 26{,}3 & 28{,}6 \\
+6 & \texttt{010101} & 6 & 2090 & 4739 & 166{,}45 & 2{,}5  & 4{,}1  \\
+\bottomrule
+\end{tabular}
+\caption{Circuitos de Grover transpilados para \texttt{ibm\_kingston} con
+la calibración incluida en \texttt{qiskit-ibm-runtime}: bóveda de la gema,
+número de iteraciones, compuertas \texttt{cz}, profundidad y duración de un disparo.
+Las dos últimas columnas son la probabilidad $p_0$ de que ninguna operación
+falle y la fracción de aciertos estimada $p_{\text{est}}$, que se definen
+en el texto.}
+\label{tab:transpilado}
+\end{table}
+
+Las dos últimas columnas son una estimación sencilla de lo que se espera.
+Si la operación $j$ del circuito falla con probabilidad $\varepsilon_j$
+según la calibración, y los fallos son independientes, la probabilidad de
+que no falle ninguna es
+\begin{equation}\label{eq:sin-error}
+  p_0 = \prod_j (1 - \varepsilon_j).
+\end{equation}
+Si ninguna operación falla, el circuito encuentra la gema con la
+probabilidad teórica $P_k = \sin^2((2k+1)\theta)$ de la
+ecuación~\eqref{eq:probabilidad}; si alguna falla, se supone que el
+resultado es una bóveda cualquiera, que es la correcta con probabilidad
+$1/N$. La fracción de aciertos estimada es entonces
+\begin{equation}\label{eq:estimacion}
+  p_{\text{est}} = p_0\,P_k + (1 - p_0)\,\frac{1}{N}.
+\end{equation}
+
+El número de compuertas \texttt{cz} crece muy rápido: $7$, $54$, $252$,
+$733$ y $2090$, es decir, se multiplica por un factor de entre $3$ y $8$,
+aproximadamente, cada vez que se agrega un qubit, mientras que el número de
+consultas apenas pasa de $1$ a $6$. Hay tres razones. Cada iteración
+contiene dos compuertas multicontroladas, la de $U_f$ con $n$ controles y
+la del difusor con $n - 1$, que el dispositivo no tiene como compuertas
+nativas: hay que descomponerlas en compuertas de dos qubits, y el número
+necesario crece con $n$. El número de iteraciones también crece, como
+$\sqrt{N}$. Y a medida que el circuito usa más qubits, más parejas quedan
+lejos una de otra y se necesitan más intercambios. Con $n = 6$ el circuito
+dura $166$ microsegundos, más que el tiempo $T_2$ del dispositivo, y la
+probabilidad de que no falle ninguna de sus operaciones, entre ellas más de
+$2000$ compuertas \texttt{cz}, es de apenas $2{,}5\%$.
+
+\subsection*{Ensayo con ruido simulado}
+
+Antes de usar el dispositivo real, el experimento se ensayó con
+\texttt{FakeKingston}, una copia del dispositivo incluida en
+\texttt{qiskit-ibm-runtime} que contiene las compuertas nativas, las
+conexiones y los errores calibrados de \texttt{ibm\_kingston}, y que se
+simula con Qiskit Aer. El comando
+\texttt{python hardware.py -{}-simulado -{}-ronda principal} ejecuta el
+circuito de cada tamaño con $4000$ disparos, primero en el simulador ideal
+y luego, ya transpilado, en el simulador con ruido, ambos con semilla fija.
+Los resultados están en el Cuadro~\ref{tab:simulado}.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{cccccccc}
+\toprule
+ & \multicolumn{2}{c}{Aciertos de $4000$} & & & & & \\
+\cmidrule(lr){2-3}
+$n$ & Sin ruido & Con ruido & $\hat{p}$ (\percentsign) & IC 95\% (\percentsign)
+    & $P_k$ (\percentsign) & Azar (\percentsign) & Fidelidad \\
+\midrule
+2 & 4000 & 3904 & 97{,}6 & [97{,}1;\ 98{,}1] & 100{,}0 & 25{,}0 & 0{,}976 \\
+3 & 3779 & 3359 & 84{,}0 & [82{,}8;\ 85{,}1] & 94{,}5  & 12{,}5 & 0{,}968 \\
+4 & 3844 & 2421 & 60{,}5 & [59{,}0;\ 62{,}0] & 96{,}1  & 6{,}3  & 0{,}782 \\
+5 & 3999 & 1042 & 26{,}1 & [24{,}7;\ 27{,}4] & 99{,}9  & 3{,}1  & 0{,}286 \\
+6 & 3991 & 143  & 3{,}6  & [3{,}0;\ 4{,}2]   & 99{,}7  & 1{,}6  & 0{,}061 \\
+\bottomrule
+\end{tabular}
+\caption{Ensayo en simulador, con $4000$ disparos por tamaño: aciertos sin
+ruido y con el ruido simulado de \texttt{ibm\_kingston}, fracción de
+aciertos con ruido $\hat{p}$ y su intervalo de confianza, probabilidad
+teórica $P_k$, probabilidad de acertar al azar y fidelidad.}
+\label{tab:simulado}
+\end{table}
+
+En el cuadro, $\hat{p}$ es la fracción de disparos con ruido que midieron
+la bóveda de la gema. Como cada disparo es un intento independiente que
+acierta o no, el número de aciertos sigue una distribución binomial, y el
+intervalo de confianza del $95\%$ para la proporción de aciertos se
+calcula con la aproximación normal,
+\begin{equation}\label{eq:ic}
+  \hat{p} \pm 1{,}96 \sqrt{\frac{\hat{p}\,(1 - \hat{p})}{M}},
+\end{equation}
+donde $M$ es el número de disparos. Esta aproximación es adecuada cuando
+$M\hat{p}$ y $M(1 - \hat{p})$ valen al menos $10$, como ocurre en todos los
+tamaños del cuadro. Si aciertan todos los disparos o ninguno, la fórmula da
+un intervalo de ancho cero, y en ese caso se usa la regla del tres:
+$[1 - 3/M,\ 1]$ o $[0,\ 3/M]$. La columna «Azar» es la probabilidad $1/N$
+de acertar eligiendo una bóveda sin usar el sensor. La última columna es la
+fidelidad entre la distribución de resultados que se midió y la
+distribución ideal.
+
+\begin{definicion}[Fidelidad]
+Si $p_x$ es la probabilidad exacta de medir la bóveda $x$ en el circuito
+sin ruido y $q_x$ es la fracción de disparos en los que se midió $x$, la
+\emph{fidelidad} entre las dos distribuciones es
+\begin{equation}\label{eq:fidelidad}
+  F = \Bigl( \sum_x \sqrt{p_x\, q_x} \Bigr)^2.
+\end{equation}
+\end{definicion}
+
+La fidelidad vale $1$ cuando las dos distribuciones coinciden y se acerca a
+$0$ cuando no se parecen. A diferencia de $\hat{p}$, la fidelidad tiene en
+cuenta todos los resultados y no solo la bóveda $w$. En el código se
+calcula con la función \texttt{hellinger\_fidelity} de Qiskit.
+
+Sin ruido, la fracción de aciertos queda a menos de $0{,}2$ puntos
+porcentuales de la probabilidad teórica en todos los tamaños. Con ruido
+simulado cae de $97{,}6\%$ con $n = 2$ a $84{,}0\%$ con $n = 3$,
+$60{,}5\%$ con $n = 4$, $26{,}1\%$ con $n = 5$ y $3{,}6\%$ con $n = 6$. La
+estimación~\eqref{eq:estimacion},
+$p_{\text{est}} = p_0 P_k + (1 - p_0)/N$, queda a menos de tres puntos de
+estos valores ($98{,}3$; $85{,}5$; $63{,}0$; $28{,}6$ y $4{,}1\%$), lo que
+indica que en el simulador casi toda la pérdida se explica por la
+acumulación de los errores de las operaciones. Hasta $n = 5$ la fracción de
+aciertos sigue muy por encima del azar. Con $n = 6$ la bóveda de la gema
+todavía es el resultado más frecuente y el intervalo
+$[3{,}0\%;\ 4{,}2\%]$ queda por encima del $1{,}6\%$ del azar, pero la
+gema solo se encuentra en uno de cada $28$ disparos. La
+fidelidad~\eqref{eq:fidelidad},
+$F = \bigl(\sum_x \sqrt{p_x\, q_x}\bigr)^2$, sigue la misma tendencia: baja
+de $0{,}976$ con $n = 2$ a $0{,}061$ con $n = 6$. Con $n = 2$ coincide con
+$\hat{p}$, porque la distribución ideal pone toda la probabilidad en $w$;
+desde $n = 3$ es mayor que $\hat{p}$, porque también cuenta el parecido en
+las bóvedas vacías, a las que la distribución ideal les asigna una
+probabilidad pequeña pero no nula. La Figura~\ref{fig:aciertos} resume el
+ensayo: a la izquierda, la fracción de aciertos frente a la probabilidad
+teórica y al azar; a la derecha, el crecimiento del circuito transpilado
+comparado con el del número de consultas.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.9cm, height=6.2cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0, ymax=112,
+    xtick={2,3,4,5,6},
+    ytick={0,25,50,75,100},
+    xlabel={Número de qubits $n$}, ylabel={Aciertos (\percentsign)},
+    label style={font=\small}, tick label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none,
+                  at={(0.99,0.62)}, anchor=east, row sep=-1pt},
+    legend cell align=left,
+  ]
+  \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+      (2,100.00) (3,94.53) (4,96.13) (5,99.92) (6,99.66)};
+  \addlegendentry{Teórico, $P_k$}
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+      (2,97.60) (3,83.97) (4,60.52) (5,26.05) (6,3.58)};
+  \addlegendentry{Ruido simulado}
+  \addplot[grisOscuroUN, dashed, mark=o, mark size=1.6pt,
+           mark options={solid}] coordinates {
+      (2,25.000) (3,12.500) (4,6.250) (5,3.125) (6,1.562)};
+  \addlegendentry{Azar, $1/N$}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+    width=7.9cm, height=6.2cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0.7, ymax=20000,
+    xtick={2,3,4,5,6},
+    xlabel={Número de qubits $n$}, ylabel={Cantidad (escala logarítmica)},
+    label style={font=\small}, tick label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none,
+                  at={(0.03,0.97)}, anchor=north west, row sep=-1pt},
+    legend cell align=left,
+  ]
+  \addplot[rojoUN, thick, mark=triangle*, mark size=2pt] coordinates {
+      (2,34) (3,208) (4,794) (5,1915) (6,4739)};
+  \addlegendentry{Profundidad}
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+      (2,7) (3,54) (4,252) (5,733) (6,2090)};
+  \addlegendentry{Compuertas \texttt{cz}}
+  \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+      (2,1) (3,2) (4,3) (5,4) (6,6)};
+  \addlegendentry{Consultas, $k$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Izquierda: fracción de aciertos en el ensayo con ruido simulado,
+comparada con la probabilidad teórica y con el azar; la mitad del ancho de
+su intervalo de confianza del $95\%$ (Cuadro~\ref{tab:simulado}) es de a
+lo sumo $1{,}5$ puntos porcentuales, menor que el tamaño de los marcadores.
+Derecha: consultas, compuertas \texttt{cz} y profundidad del circuito
+transpilado.}
+\label{fig:aciertos}
+\end{figure}
+
+\subsection*{Diseño del experimento}
+
+El diseño se fijó antes de enviar cualquier trabajo al dispositivo y no se
+modificó después de ver los resultados. Los circuitos son los mismos del
+ensayo: los tamaños $n = 2$ a $6$, la gema en la bóveda de bits alternados
+y el número de iteraciones de la ecuación~\eqref{eq:k},
+$k = \lfloor \frac{\pi}{4}\sqrt{N} \rfloor$. Todos se ejecutan en
+\texttt{ibm\_kingston} y dentro de un mismo trabajo, para que los cinco
+tamaños se midan con pocos minutos de diferencia y con la misma
+calibración. Justo antes del envío los circuitos se transpilan de nuevo,
+con la calibración que el dispositivo tiene ese día, de modo que los qubits
+físicos y la profundidad pueden cambiar un poco respecto al
+Cuadro~\ref{tab:transpilado}.
+
+El criterio de éxito es el siguiente: la búsqueda se considera
+satisfactoria para un tamaño $n$ si al menos el $50\%$ de los disparos
+mide la bóveda de la gema. Este umbral se eligió por tres razones. La
+primera es que, cuando al menos la mitad de los disparos da $w$, ninguna
+otra bóveda puede aparecer más veces que ella, sin importar cómo se
+repartan los errores entre las demás. La segunda es que el número de
+intentos hasta el primer acierto es una variable geométrica con media
+$1/p$, donde $p$ es la probabilidad de acertar en un disparo, así que con
+$p \geq 0{,}5$ la gema se encuentra, en promedio, en dos intentos o menos.
+La tercera es que el umbral queda muy por encima del azar en todos los
+tamaños y, a la vez, separa lo que predice el ensayo: con ruido simulado el
+criterio se cumple hasta $n = 4$ ($60{,}5\%$) y deja de cumplirse con
+$n = 5$ ($26{,}1\%$). Como un dispositivo real suele tener más ruido que su
+modelo, lo que el experimento debe decidir es hasta qué tamaño se cumple el
+criterio en la práctica.
+
+Para cada tamaño se usan $M = 4000$ disparos. El error estándar de
+$\hat{p}$ es $\sqrt{p(1-p)/M}$, que es máximo cuando $p = 0{,}5$ y vale
+entonces $\sqrt{0{,}25/4000} \approx 0{,}008$. La mitad del ancho del
+intervalo~\eqref{eq:ic}, $1{,}96\sqrt{\hat{p}(1-\hat{p})/M}$, es entonces
+de $1{,}5$ puntos porcentuales como máximo, lo que basta para decidir si se
+cumple el criterio a menos que la fracción quede a menos de dos puntos de
+$50\%$. Cerca del azar el intervalo es más angosto: con $n = 6$ y
+$p \approx 1/64$, la mitad del ancho es de $0{,}4$ puntos porcentuales, y
+una diferencia con el azar de ese tamaño se alcanza a detectar.
+
+El experimento se hace en dos rondas, cada una en un solo trabajo. La
+primera es un piloto con $n = 2$ y $n = 3$ y $1000$ disparos por tamaño,
+que sirve para comprobar toda la cadena (transpilación, envío, lectura de
+resultados y consumo) antes de gastar la ronda principal. La segunda es la
+ronda principal, con los cinco tamaños y $4000$ disparos cada uno. El plan
+abierto de IBM Quantum permite $10$ minutos de uso del procesador cada $28$
+días. El consumo se estimó sumando, sobre todos los disparos, la duración
+del circuito y la pausa de $250$ microsegundos que el dispositivo deja
+entre un disparo y el siguiente: $0{,}5$ segundos para el piloto y $6{,}1$
+segundos para la ronda principal, cerca del $1\%$ del cupo. Esta
+estimación no incluye el tiempo que el dispositivo dedica a preparar cada
+trabajo, de modo que el consumo real puede ser algo mayor.
+
+El experimento se había preparado para \texttt{ibm\_marrakesh}, otro
+procesador de IBM de $156$ qubits, y con su modelo de ruido se eligieron el
+criterio, el número de disparos y las rondas. El día de la ejecución ese
+dispositivo no estaba disponible para la cuenta, así que se usó
+\texttt{ibm\_kingston} y el ensayo se repitió con su modelo de ruido, que
+es el que se presenta en esta sección, antes de conocer ningún resultado
+del dispositivo. El criterio, los disparos y las rondas no cambiaron: con
+los dos modelos de ruido el criterio se cumple hasta $n = 4$ y deja de
+cumplirse con $n = 5$.
+
+\subsection*{Resultados en el dispositivo}
+
+Los dos trabajos se ejecutaron en \texttt{ibm\_kingston} el $17$ de
+diciembre de $2026$. Ese día la calibración del dispositivo era parecida a
+la del modelo: en mediana, una \texttt{cz} fallaba el $0{,}17\%$ de las
+veces y una medición el $1{,}1\%$, y los tiempos $T_1$ y $T_2$ eran de
+$269$ y $140$ microsegundos. Los circuitos transpilados con esa calibración
+tienen las mismas compuertas \texttt{cz} que los del
+Cuadro~\ref{tab:transpilado}; sus profundidades ($34$, $210$, $787$, $1899$
+y $4750$) y sus duraciones ($3{,}04$; $8{,}60$; $28{,}72$; $67{,}67$ y
+$166{,}25$ microsegundos) difieren en menos de $4\%$ de las de ese cuadro.
+
+El piloto midió la bóveda de la gema en $940$ de $1000$ disparos con
+$n = 2$ ($94{,}0\%$, con intervalo $[92{,}5\%;\ 95{,}5\%]$) y en $688$ de
+$1000$ con $n = 3$ ($68{,}8\%$, con intervalo $[65{,}9\%;\ 71{,}7\%]$). En
+los dos tamaños la gema fue el resultado más frecuente y el trabajo
+consumió $3$ segundos del cupo, de modo que la cadena completa funcionaba y
+se envió la ronda principal. Sus resultados están en el
+Cuadro~\ref{tab:hardware} y en la Figura~\ref{fig:hardware}.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{ccccccccc}
+\toprule
+ & \multicolumn{6}{c}{\texttt{ibm\_kingston}}
+ & \multicolumn{2}{c}{Ruido simulado (\percentsign)} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}
+$n$ & Aciertos & $\hat{p}$ (\percentsign) & IC 95\% (\percentsign)
+    & Azar (\percentsign) & Fidelidad & Criterio
+    & Sin esperas & Con esperas \\
+\midrule
+2 & 3737 & 93{,}4 & [92{,}7;\ 94{,}2] & 25{,}0 & 0{,}934 & sí & 97{,}6 & 96{,}5 \\
+3 & 2447 & 61{,}2 & [59{,}7;\ 62{,}7] & 12{,}5 & 0{,}820 & sí & 84{,}0 & 79{,}2 \\
+4 & 692  & 17{,}3 & [16{,}1;\ 18{,}5] & 6{,}3  & 0{,}344 & no & 60{,}5 & 42{,}9 \\
+5 & 226  & 5{,}7  & [4{,}9;\ 6{,}4]   & 3{,}1  & 0{,}070 & no & 26{,}1 & 13{,}8 \\
+6 & 85   & 2{,}1  & [1{,}7;\ 2{,}6]   & 1{,}6  & 0{,}041 & no & 3{,}6  & 1{,}4  \\
+\bottomrule
+\end{tabular}
+\caption{Ronda principal en \texttt{ibm\_kingston} (trabajo
+\texttt{dci0i2e3bgfs73dmr150}), con $4000$ disparos por tamaño: aciertos,
+fracción de aciertos $\hat{p}$ con su intervalo de confianza, probabilidad
+de acertar al azar, fidelidad y cumplimiento del criterio de éxito del
+$50\%$. Las dos últimas columnas son la fracción de aciertos con ruido
+simulado: la del ensayo del Cuadro~\ref{tab:simulado} y la del ensayo que
+incluye las esperas de los qubits, que se describe en el texto.}
+\label{tab:hardware}
+\end{table}
+
+En el dispositivo, la fracción de aciertos fue de $93{,}4\%$ con $n = 2$ y
+de $61{,}2\%$ con $n = 3$, y cayó a $17{,}3\%$ con $n = 4$, $5{,}7\%$ con
+$n = 5$ y $2{,}1\%$ con $n = 6$. El criterio de éxito se cumple entonces
+con $n = 2$ y con $n = 3$, y deja de cumplirse desde $n = 4$. La decisión es
+clara en todos los tamaños, porque ningún intervalo de confianza contiene
+el $50\%$. El ensayo predecía que el criterio se cumpliría hasta $n = 4$:
+el dispositivo real pierde más aciertos que su modelo. La diferencia crece
+hasta $n = 4$, de $4$ puntos porcentuales con $n = 2$ a $23$ con $n = 3$ y
+$43$ con $n = 4$, y después se reduce, a $20$ puntos con $n = 5$ y a menos
+de $2$ con $n = 6$, porque en el propio ensayo ya quedan pocos aciertos que
+perder. La fidelidad del dispositivo cae de la misma manera: pasa de
+$0{,}934$ con $n = 2$ a $0{,}344$ con $n = 4$ y a $0{,}041$ con $n = 6$.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.9cm, height=6.4cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0, ymax=112,
+    xtick={2,3,4,5,6},
+    ytick={0,25,50,75,100},
+    xlabel={Número de qubits $n$}, ylabel={Aciertos (\percentsign)},
+    label style={font=\small}, tick label style={font=\small},
+  ]
+  \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+      (2,100.00) (3,94.53) (4,96.13) (5,99.92) (6,99.66)};
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+      (2,97.60) (3,83.97) (4,60.52) (5,26.05) (6,3.58)};
+  \addplot[verdeOscuroUN, thick, dashed, mark=diamond*, mark size=2.2pt,
+           mark options={solid}] coordinates {
+      (2,96.50) (3,79.22) (4,42.88) (5,13.82) (6,1.35)};
+  \addplot[rojoUN, thick, mark=triangle*, mark size=2.2pt,
+           error bars/.cd, y dir=both, y explicit] coordinates {
+      (2,93.42) +- (0,0.77) (3,61.17) +- (0,1.51) (4,17.30) +- (0,1.17)
+      (5,5.65) +- (0,0.72) (6,2.12) +- (0,0.45)};
+  \addplot[grisOscuroUN, dashed, mark=o, mark size=1.6pt,
+           mark options={solid}] coordinates {
+      (2,25.000) (3,12.500) (4,6.250) (5,3.125) (6,1.562)};
+  \draw[grisOscuroUN, densely dotted] (axis cs:1.6,50) -- (axis cs:6.5,50);
+  \node[font=\scriptsize, text=grisOscuroUN, anchor=south west]
+      at (axis cs:1.65,50) {Criterio};
+  \node[font=\scriptsize, text=grisOscuroUN, anchor=south]
+      at (axis cs:4.5,100) {Teórico, $P_k$};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+    width=7.9cm, height=6.4cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0.5, ymax=160,
+    xtick={2,3,4,5,6},
+    ytick={1,2,5,10,20,50,100},
+    log ticks with fixed point,
+    xlabel={Número de qubits $n$},
+    ylabel={Aciertos (\percentsign), escala logarítmica},
+    label style={font=\small}, tick label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none,
+                  at={(0.02,0.02)}, anchor=south west, row sep=-1pt},
+    legend cell align=left,
+  ]
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+      (2,97.60) (3,83.97) (4,60.52) (5,26.05) (6,3.58)};
+  \addlegendentry{Simulado, sin esperas}
+  \addplot[verdeOscuroUN, thick, dashed, mark=diamond*, mark size=2.2pt,
+           mark options={solid}] coordinates {
+      (2,96.50) (3,79.22) (4,42.88) (5,13.82) (6,1.35)};
+  \addlegendentry{Simulado, con esperas}
+  \addplot[rojoUN, thick, mark=triangle*, mark size=2.2pt,
+           error bars/.cd, y dir=both, y explicit] coordinates {
+      (2,93.42) +- (0,0.77) (3,61.17) +- (0,1.51) (4,17.30) +- (0,1.17)
+      (5,5.65) +- (0,0.72) (6,2.12) +- (0,0.45)};
+  \addlegendentry{\texttt{ibm\_kingston}}
+  \addplot[grisOscuroUN, dashed, mark=o, mark size=1.6pt,
+           mark options={solid}] coordinates {
+      (2,25.000) (3,12.500) (4,6.250) (5,3.125) (6,1.562)};
+  \addlegendentry{Azar, $1/N$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Fracción de aciertos del algoritmo de Grover en
+\texttt{ibm\_kingston}, con su intervalo de confianza del $95\%$,
+comparada con la probabilidad teórica, con los dos ensayos con ruido
+simulado, con el azar y con el criterio de éxito del $50\%$. A la derecha,
+las mismas series, sin la teórica, en escala logarítmica, donde se
+distinguen los tamaños $n = 5$ y $n = 6$; su leyenda vale para los dos
+paneles.}
+\label{fig:hardware}
+\end{figure}
+
+Con $n = 5$ y $n = 6$ la fracción de aciertos sigue por encima del azar,
+pero por poco: los intervalos $[4{,}9\%;\ 6{,}4\%]$ y
+$[1{,}7\%;\ 2{,}6\%]$ quedan por encima de $3{,}1\%$ y de $1{,}6\%$, y la
+gema aparece apenas $1{,}8$ y $1{,}4$ veces lo que aparecería eligiendo
+una bóveda al azar. Con $n = 6$ la bóveda de la gema ni siquiera
+es el resultado más frecuente: la bóveda \texttt{101010}, que tiene todos
+los bits contrarios a los de $w$, se midió $112$ veces, frente a $85$ de la
+gema.
+
+Parte de la diferencia entre el ensayo y el dispositivo tiene una
+explicación sencilla. El modelo de ruido del ensayo solo aplica un error
+cuando se ejecuta una compuerta o una medición. En el dispositivo, además,
+un qubit pierde parte de su estado mientras espera a que terminen las
+compuertas de los demás, y en estos circuitos las esperas son largas: con
+$n = 4$, un qubit pasa en promedio el $57\%$ de la duración del circuito
+sin que se le aplique ninguna compuerta. El programa \texttt{esperas.py}
+repite el ensayo dejando escritas esas esperas en el circuito, para que el
+simulador les aplique la pérdida que corresponde a los tiempos $T_1$ y
+$T_2$ de cada qubit. Con ese cambio, la fracción de aciertos simulada baja
+a $96{,}5\%$, $79{,}2\%$, $42{,}9\%$, $13{,}8\%$ y $1{,}4\%$ (columna «Con
+esperas» del Cuadro~\ref{tab:hardware}), y el criterio deja de cumplirse
+con $n = 4$, como ocurrió en el dispositivo. También aparece lo que se
+observó con $n = 6$: la bóveda de bits contrarios se mide más veces que la
+de la gema ($95$ frente a $54$), algo que no ocurre en el ensayo sin
+esperas ($78$ frente a $143$). Los valores simulados siguen por encima de
+los medidos desde $n = 2$ hasta $n = 5$, de modo que queda una parte de la
+pérdida que el modelo no representa; con $n = 6$, en cambio, el ensayo
+queda por debajo del dispositivo ($1{,}4\%$ frente a $2{,}1\%$), y los dos
+valores están cerca del azar ($1{,}6\%$). Este segundo ensayo se hizo
+después de
+la ejecución, para explicar el resultado, y no cambia el diseño ni el
+criterio.
+
+El piloto y la ronda principal ejecutaron los mismos circuitos de $n = 2$ y
+$n = 3$, sobre los mismos qubits y con pocos minutos de diferencia. Con
+$n = 2$ los dos resultados coinciden ($94{,}0\%$ y $93{,}4\%$). Con $n = 3$
+difieren en $7{,}6$ puntos porcentuales ($68{,}8\%$ frente a $61{,}2\%$),
+más de cuatro veces el error estándar de esa diferencia. El
+intervalo~\eqref{eq:ic}, $\hat{p} \pm 1{,}96\sqrt{\hat{p}(1-\hat{p})/M}$,
+mide solo el error de muestreo; el comportamiento del dispositivo cambia de
+una ejecución a otra más de lo que ese intervalo indica.
+
+El consumo real fue de $3$ segundos en el piloto y $9$ en la ronda
+principal, $12$ segundos en total, que son el $2\%$ del cupo. Después de
+estas dos rondas se envió un tercer trabajo, el contraste con otro
+algoritmo que se presenta en la Sección~\ref{sec:limitaciones}: se estimó
+en $5{,}0$ segundos y consumió $8$, de modo que el consumo total fue de
+$20$ segundos, el $3\%$ del cupo. En cada trabajo se gastaron cerca de
+$3$ segundos más de lo estimado, que corresponden a la preparación del
+trabajo que la estimación no incluía.

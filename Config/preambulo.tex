@@ -114,6 +114,18 @@ table-space-text-post = {+}
 {\thesection.}{0.5em}{}
 [\vspace{0.3em}\color{rojoUN}\titlerule]
 
+% Evita que el título de una sección quede solo al final de una página:
+% si queda menos espacio que el indicado, la sección empieza en la página siguiente.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\EspacioMinimo}[1]{\par\penalty-100\begingroup
+  \setlength{\dimen@}{#1}%
+  \dimen@ii\pagegoal \advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii \ifdim\dimen@ii>\z@ \vfil\fi \break \fi
+  \endgroup}
+\makeatother
+\pretocmd{\section}{\EspacioMinimo{7\baselineskip}}{}{}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % COLORBOX

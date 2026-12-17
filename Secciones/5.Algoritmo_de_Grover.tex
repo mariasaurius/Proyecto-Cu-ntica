@@ -1,4 +1,4 @@
-El algoritmo de Grover~\cite{grover96} tiene tres partes: una preparación
+El algoritmo de Grover~\cite{grover96,nc} tiene tres partes: una preparación
 que pone todas las bóvedas con la misma amplitud, una operación que se
 repite varias veces y que en cada repetición hace una consulta al sensor, y
 la medición final. En esta sección se describe cada parte y el circuito
@@ -100,7 +100,7 @@ Repitiendo el mismo cálculo, una segunda iteración deja la amplitud de $w$
 en $\frac{11}{4} \cdot \frac{1}{\sqrt{8}}$ y la probabilidad en
 $\frac{121}{128} \approx 0{,}945$.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[x=0.42cm, y=1.9cm]
   % --- |s> ---
@@ -163,7 +163,7 @@ formada por $U_f$ y $D$, y al final mide los $n$ qubits de la bóveda. El
 qubit de respuesta no se mide. Como cada iteración contiene una sola
 puerta $U_f$, el algoritmo hace exactamente $k$ consultas.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[x=1cm, y=1cm,
     compuerta/.style={draw=grisOscuroUN, fill=white, minimum size=6.5mm,
@@ -233,8 +233,13 @@ $3$.
 \subsection*{El difusor como circuito}
 
 Falta ver cómo se construye $D$ con compuertas. Sea $H^{\otimes n}$ la
-operación que aplica $H$ a cada uno de los $n$ qubits. Como
-$H^{\otimes n}\ket{0 \cdots 0} = \ket{s}$ y
+operación que aplica $H$ a cada uno de los $n$ qubits. La matriz de $H$
+en la base $\ket{0}, \ket{1}$ es
+$\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$,
+que es real y simétrica, así que $H$ es su propio adjunto, y lo mismo
+ocurre con $H^{\otimes n}$. Por eso, de
+$H^{\otimes n}\ket{0 \cdots 0} = \ket{s}$ se obtiene también
+$\bra{0 \cdots 0}H^{\otimes n} = \bra{s}$, y como además
 $H^{\otimes n} H^{\otimes n} = I$, el difusor se puede escribir como
 \[
   D = 2\ketbra{s}{s} - I
@@ -246,7 +251,8 @@ contrario, que le cambia el signo solo a $\ket{0 \cdots 0}$, porque es más
 fácil de construir. Se aplica $X$ a todos los qubits, con lo que
 $\ket{0 \cdots 0}$ pasa a $\ket{1 \cdots 1}$, luego una compuerta $Z$
 multicontrolada, que le cambia el signo únicamente a $\ket{1 \cdots 1}$, y
-otra vez $X$ a todos los qubits. La $Z$ multicontrolada se obtiene a su
+otra vez $X$ a todos los qubits. La compuerta $Z$ de un qubit es la que
+deja igual a $\ket{0}$ y le cambia el signo a $\ket{1}$. La $Z$ multicontrolada se obtiene a su
 vez de una $X$ multicontrolada poniendo una $H$ antes y otra después en el
 qubit objetivo, ya que $HXH = Z$. El circuito completo realiza $-D$ en
 lugar de $D$, pero la diferencia es un signo que multiplica a todo el
@@ -270,7 +276,7 @@ que lo empeora. El Cuadro~\ref{tab:iteraciones} compara este número de
 consultas con el de la búsqueda clásica e incluye la probabilidad de medir
 $w$ al final del circuito.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \begin{tabular}{ccccc}
 \toprule
@@ -294,13 +300,13 @@ alta pero menor que $1$. Esto no es un problema en la práctica, porque la
 bóveda medida se puede comprobar con una consulta clásica adicional al
 sensor y, si no es la correcta, se repite el circuito.
 
-La Figura~\ref{fig:qiskit} muestra el circuito construido en Qiskit para
+La Figura~\ref{fig:qiskit} muestra el circuito construido en Qiskit~\cite{ibm} para
 $n = 3$ y $w = 101$, dibujado antes de descomponerlo en compuertas
 básicas. Las dos iteraciones aparecen como dos parejas de bloques
 \texttt{U\_f} y \texttt{D}, y las barreras separan la preparación, las
 iteraciones y la medición.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.85\textwidth]{resultados/circuito_grover_n3.png}
 \caption{Circuito de Grover para $n = 3$ y $w = 101$ generado con Qiskit.

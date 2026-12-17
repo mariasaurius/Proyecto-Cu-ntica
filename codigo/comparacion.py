@@ -1,7 +1,7 @@
 """Proyecto -- Vision y la Gema: prueba reproducible clásico vs. Grover.
 
-Usa la misma gema w para las
-dos estrategias, comprobación de que la encuentran y conteo de consultas.
+Usa la misma gema w para las dos estrategias, comprueba que la encuentran y
+cuenta las consultas de cada una.
 """
 
 import random
@@ -11,13 +11,14 @@ from oraculo import construir_oraculo
 from grover import buscar, circuito_grover, consultas_cuanticas, probabilidad_teorica, iteraciones_optimas
 
 DISPAROS = 1000                            # intentos de Grover por caso
+SEMILLA = 2026                             # semilla de la gema y del simulador
 
 
 def comparar(n, w):
     consultar, contador = crear_sensor(n, w)            # sensor clásico con la gema en w
     w_clasico = buscar_clasico(n, consultar)
     oraculo = construir_oraculo(n, w)                   # sensor cuántico con la misma w
-    _, conteos = buscar(oraculo, disparos=DISPAROS)
+    _, conteos = buscar(oraculo, disparos=DISPAROS, semilla=SEMILLA)
     aciertos = conteos.get(format(w, f"0{n}b"), 0)
     k = consultas_cuanticas(circuito_grover(oraculo))
     print(f"n = {n}, N = {2**n}, w = {w}")
@@ -27,6 +28,6 @@ def comparar(n, w):
 
 
 if __name__ == "__main__":
-    generador = random.Random(2026)        # semilla fija: la prueba es reproducible
+    generador = random.Random(SEMILLA)     # semilla fija: la prueba es reproducible
     for n in range(2, 7):
         comparar(n, generador.randrange(2**n))

@@ -1,0 +1,1438 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% ====================================================================
+%  DIAPOSITIVAS DE LA SUSTENTACIÓN
+%  Vision y la búsqueda de la Gema de la Mente: el algoritmo de Grover
+%
+%  Se compila con XeLaTeX desde la raíz del repositorio, igual que
+%  main.tex: las rutas Config/..., Imágenes/... y resultados/... son
+%  relativas a la raíz, de modo que funciona igual en local y en Overleaf
+%  (en Overleaf: Menú > Documento principal > diapositivas.tex).
+%
+%  La notación, los números y las figuras son los del informe; cada
+%  figura está adaptada de la sección que se indica en su comentario.
+% ====================================================================
+\documentclass[aspectratio=169,11pt,t]{beamer}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% IDIOMA
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[spanish]{babel}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FUENTES
+% Texto en Ancizar Sans, matemáticas con serif (las mismas del informe)
+% y código en IBM Plex Mono.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{fontspec}
+% beamer no toca las fuentes matemáticas: quedan como en el informe
+\usefonttheme{professionalfonts}
+
+\setsansfont[
+Path=Config/Fuentes/Sans/,
+UprightFont=AncizarSans-Regular.ttf,
+ItalicFont=AncizarSans-Italic.ttf,
+BoldFont=AncizarSans-SemiBold.ttf,
+BoldItalicFont=AncizarSans-SemiBoldItalic.ttf
+]
+{AncizarSans-Regular.ttf}
+
+% La fuente serif solo se usa dentro de las fórmulas (sin, cos, ...)
+\setmainfont[
+Path=Config/Fuentes/Serif/,
+UprightFont=AncizarSerif-Regular.ttf,
+ItalicFont=AncizarSerif-Italic.ttf,
+BoldFont=AncizarSerif-Bold.ttf,
+BoldItalicFont=AncizarSerif-BoldItalic.ttf
+]
+{AncizarSerif-Regular.ttf}
+
+\setmonofont{IBM Plex Mono}[Scale=MatchLowercase]
+
+\newfontfamily\AncizarSansMedium[Path=Config/Fuentes/Sans/]{AncizarSans-Medium.ttf}
+\newfontfamily\AncizarSansLight[Path=Config/Fuentes/Sans/]{AncizarSans-Light.ttf}
+\newfontfamily\AncizarSansLightItalic[Path=Config/Fuentes/Sans/]{AncizarSans-LightItalic.ttf}
+\newfontfamily\AncizarSansSemiBold[Path=Config/Fuentes/Sans/]{AncizarSans-SemiBold.ttf}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% COLORES (beamer ya carga xcolor)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{Config/colores}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MATEMÁTICAS Y NOTACIÓN
+% physics es el paquete que usa el informe (Config/cuantica.tex) para
+% \ket, \bra, \braket, \ketbra y \abs.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{physics}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FIGURAS Y TABLAS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+% babel en español vuelve activos < y >, lo que rompe las flechas de TikZ.
+% Se resuelve igual que en el informe.
+\usetikzlibrary{babel, calc, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16, /pgf/number format/use comma}
+\AtBeginDocument{\shorthandoff{<>}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CÓDIGO (mismo estilo que el informe)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{listings}
+\lstdefinestyle{Python}{
+language=Python,
+backgroundcolor=\color{bgcream},
+keywordstyle=\color{keywordcolor}\bfseries,
+commentstyle=\color{commentcolor}\itshape,
+stringstyle=\color{stringcolor},
+basicstyle=\ttfamily\footnotesize,
+frame=single,
+rulecolor=\color{grisClaroUN},
+framesep=5pt,
+xleftmargin=6pt,
+xrightmargin=6pt,
+showstringspaces=false,
+aboveskip=0pt,
+belowskip=0pt,
+morekeywords={QuantumCircuit, AerSimulator, Statevector, transpile, np}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CAJAS (mismo aspecto que las del informe)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[skins]{tcolorbox}
+
+\tcbset{
+  cajaUN/.style={
+    enhanced,
+    colback=white, colframe=#1, colbacktitle=#1, coltitle=white,
+    fonttitle=\AncizarSansSemiBold\small,
+    boxrule=0.6pt, arc=1.5mm,
+    left=2.5mm, right=2.5mm, top=1.2mm, bottom=1.2mm,
+    toptitle=0.5mm, bottomtitle=0.5mm,
+    before skip=0pt, after skip=2.5mm
+  }
+}
+
+% Uso: \begin{definicion}[Nombre] ... \end{definicion}
+\newtcolorbox{definicion}[1][]{
+  cajaUN=verdeOscuroUN,
+  title={Definición\ifx\relax#1\relax\else: #1\fi}
+}
+
+% Uso: \begin{teorema}[Nombre] ... \end{teorema}
+\newtcolorbox{teorema}[1][]{
+  cajaUN=rojoUN,
+  title={Teorema\ifx\relax#1\relax\else: #1\fi}
+}
+
+% Mensaje principal de una diapositiva
+\newtcolorbox{mensaje}{
+  enhanced,
+  colback=grisClaroUN!14, colframe=grisClaroUN!14,
+  borderline west={2.5pt}{0pt}{verdeUN},
+  boxrule=0pt, arc=0mm,
+  left=4mm, right=3mm, top=1.3mm, bottom=1.3mm,
+  before skip=0pt, after skip=0pt
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TEMA DE LAS DIAPOSITIVAS
+% Fondo blanco, título en rojoUN con una línea fina verdeUN debajo
+% (como la portada del informe) y número de diapositiva en el pie.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newlength{\margenDiap}
+\setlength{\margenDiap}{10mm}
+\setbeamersize{text margin left=\margenDiap, text margin right=\margenDiap}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black, bg=white}
+\setbeamercolor{structure}{fg=verdeOscuroUN}
+\setbeamercolor{frametitle}{fg=rojoUN}
+\setbeamerfont{frametitle}{size=\fontsize{16}{19}\selectfont}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \vskip 4.2mm
+  {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\AncizarSansSemiBold
+   \noindent\strut\insertframetitle\strut\par}%
+  \nointerlineskip
+  \vskip 0.7mm
+  {\color{verdeUN}\hrule height 0.9pt}%
+  \vskip 2.3mm
+}
+
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfil
+    {\footnotesize\color{grisOscuroUN}\insertframenumber
+     \color{grisClaroUN}\,/\,\inserttotalframenumber}%
+    \hskip\margenDiap}%
+  \vskip 3.2mm
+}
+
+% Listas: una raya corta verdeUN, como las líneas de la portada
+\setbeamertemplate{itemize item}{\color{verdeUN}\rule[0.52ex]{0.9ex}{0.28ex}}
+\setbeamertemplate{itemize subitem}{\color{grisClaroUN}\rule[0.52ex]{0.7ex}{0.24ex}}
+\setlength{\leftmargini}{1.25em}
+
+% Colores de texto
+\newcommand{\rojo}[1]{\textcolor{rojoUN}{#1}}
+\newcommand{\verde}[1]{\textcolor{verdeOscuroUN}{#1}}
+\newcommand{\gris}[1]{\textcolor{grisOscuroUN}{#1}}
+% Leyenda de una figura
+\newcommand{\leyenda}[1]{{\footnotesize\color{grisOscuroUN}#1\par}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ELEMENTOS COMUNES DE LAS FIGURAS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tikzset{
+  % bóvedas de la Sección 2
+  boveda/.style={draw=grisOscuroUN, line width=0.8pt, minimum width=1.2cm,
+                 minimum height=1.2cm, rounded corners=2pt, font=\ttfamily},
+  marcada/.style={boveda, draw=rojoUN, fill=rojoUN!12, line width=1.4pt},
+  % bóvedas pequeñas para los esquemas de la búsqueda clásica
+  cajita/.style={draw=grisOscuroUN, line width=0.6pt, minimum size=5.6mm,
+                 inner sep=0pt, font=\footnotesize},
+  consultada/.style={cajita, fill=grisClaroUN!30},
+  libre/.style={cajita, dashed},
+  % compuertas de los circuitos
+  compuerta/.style={draw=grisOscuroUN, fill=white, minimum size=6mm,
+                    inner sep=1pt, font=\small},
+  bloque/.style={draw=verdeOscuroUN, thick, fill=white},
+  % pasos y rondas de los marcos de resultados
+  paso/.style={draw=#1, thick, rounded corners=2pt, fill=white,
+               align=center, font=\small, inner sep=4pt, minimum height=11mm},
+  ronda/.style={draw=#1, thick, rounded corners=2pt, fill=white,
+                align=left, font=\small, inner sep=4pt, text width=5.0cm}
+}
+
+% Gema: \gema[escala]{(x,y)} dentro de un tikzpicture
+\newcommand{\gema}[2][1]{%
+  \begin{scope}[shift={#2}, scale=#1]
+    \fill[rojoUN] (-0.15,0.05) -- (-0.08,0.14) -- (0.08,0.14) -- (0.15,0.05)
+                  -- (0,-0.15) -- cycle;
+    \draw[white, line width=0.3pt, line join=round]
+         (-0.15,0.05) -- (0.15,0.05)
+         (-0.08,0.14) -- (-0.05,0.05) -- (0,-0.15) -- (0.05,0.05) -- (0.08,0.14);
+  \end{scope}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DATOS DEL DOCUMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Vision y la búsqueda de la Gema de la Mente: el algoritmo de Grover}
+\author{María Paula Ardila Otero}
+\date{18 de diciembre de 2026}
+
+\begin{document}
+
+% ====================================================================
+%  1. Portada
+% ====================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  % marca de agua, como en la portada del informe
+  \node[anchor=south east, opacity=0.05, inner sep=0pt]
+    at ([xshift=-7mm, yshift=6mm]current page.south east)
+    {\includegraphics[height=64mm]{Imágenes/escudo_marca_agua.png}};
+  % logo y departamento
+  \node[anchor=north west, inner sep=0pt] (logo)
+    at ([xshift=11mm, yshift=-6.5mm]current page.north west)
+    {\includegraphics[height=17mm]{Imágenes/logo_unal.png}};
+  \draw[grisClaroUN, line width=0.5pt]
+    ([xshift=3.5mm, yshift=-2mm]logo.north east) --
+    ([xshift=3.5mm, yshift=2mm]logo.south east);
+  \node[anchor=west, align=left, inner sep=0pt, xshift=7mm,
+        font=\AncizarSansMedium\fontsize{8}{10}\selectfont]
+    at (logo.east) {DEPARTAMENTO\\ DE MATEMÁTICAS};
+  % título
+  \node[anchor=north west, align=left, inner sep=0pt, text=rojoUN,
+        font=\AncizarSansSemiBold\fontsize{25}{30}\selectfont] (titulo)
+    at ([xshift=13mm, yshift=-29mm]current page.north west)
+    {Vision y la búsqueda\\ de la Gema de la Mente};
+  \draw[verdeUN, line width=1.4pt]
+    ([yshift=-3.2mm]titulo.south west) --
+    ([xshift=118mm, yshift=-3.2mm]titulo.south west);
+  \node[anchor=north west, inner sep=0pt,
+        font=\AncizarSansMedium\fontsize{16}{20}\selectfont] (subtitulo)
+    at ([yshift=-7mm]titulo.south west) {El algoritmo de Grover};
+  % autora y curso
+  \node[anchor=north west, inner sep=0pt,
+        font=\AncizarSansMedium\fontsize{12}{15}\selectfont] (autora)
+    at ([yshift=-7mm]subtitulo.south west) {María Paula Ardila Otero};
+  \node[anchor=north west, inner sep=0pt, text=grisOscuroUN,
+        font=\AncizarSansLightItalic\fontsize{10.5}{13}\selectfont]
+    at ([yshift=-2mm]autora.south west)
+    {Proyecto final · Introducción a la Computación Cuántica};
+  % pie
+  \draw[grisClaroUN, line width=0.6pt]
+    ([xshift=11mm, yshift=9.5mm]current page.south west) --
+    ([xshift=-11mm, yshift=9.5mm]current page.south east);
+  \node[anchor=west, inner sep=0pt, text=grisOscuroUN,
+        font=\AncizarSansMedium\fontsize{9}{11}\selectfont]
+    at ([xshift=11mm, yshift=5.6mm]current page.south west)
+    {Universidad Nacional de Colombia, sede Medellín};
+  \node[anchor=east, inner sep=0pt, text=grisOscuroUN,
+        font=\AncizarSansLightItalic\fontsize{9}{11}\selectfont]
+    at ([xshift=-11mm, yshift=5.6mm]current page.south east)
+    {18 de diciembre de 2026};
+\end{tikzpicture}
+\end{frame}
+
+% ====================================================================
+%  2. La búsqueda de la gema  (Secciones 1 y 2, fig:bovedas)
+% ====================================================================
+\begin{frame}{La búsqueda de la gema}
+\begin{itemize}
+  \item La gema está escondida en una de $N = 2^n$ bóvedas idénticas.
+  \item El sensor de Vision solo responde «sí» o «no», sin ninguna otra pista.
+  \item Cada uso del sensor es costoso.
+\end{itemize}
+\vfill
+\centering
+\begin{tikzpicture}
+  \foreach \x [count=\i from 0] in {000,001,010,011,100,101,110,111}{
+    \ifnum\i=5
+      \node[marcada] (b\i) at (1.5*\i,0) {\x};
+      \node[text=rojoUN, font=\bfseries] at (1.5*\i,-1.02) {sí};
+    \else
+      \node[boveda] (b\i) at (1.5*\i,0) {\x};
+      \node[text=grisOscuroUN] at (1.5*\i,-1.02) {no};
+    \fi
+  }
+  \gema[1.15]{(7.38,0.93)}
+  \node[text=rojoUN, anchor=west, inner sep=0pt] at (7.62,0.93) {$w$};
+  \node[anchor=east, text=grisOscuroUN, font=\small] at (-0.85,0) {Bóveda};
+  \node[anchor=east, text=grisOscuroUN, font=\small] at (-0.85,-1.02) {Sensor};
+\end{tikzpicture}
+\vfill
+{\large\AncizarSansSemiBold\color{rojoUN}
+ ¿Cuántos usos del sensor hacen falta para encontrar la gema?\par}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  3. El problema, formalmente  (Secciones 1 y 2)
+% ====================================================================
+\begin{frame}{El problema, formalmente}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.50\textwidth}
+  \begin{definicion}[Función de búsqueda]
+    Para la bóveda $w \in \{0,1\}^n$ de la gema,
+    \[
+      f(x) =
+      \begin{cases}
+        1 & \text{si } x = w,\\
+        0 & \text{si } x \neq w.
+      \end{cases}
+    \]
+  \end{definicion}
+  \begin{definicion}[Búsqueda no estructurada]
+    Encontrar $w$ consultando $f$ como oráculo, con el menor número
+    posible de consultas.
+  \end{definicion}
+\end{column}
+\begin{column}{0.455\textwidth}
+  El costo es el número de \textbf{consultas} a $f$.
+
+  \vspace{3mm}
+  \begin{tabular}{@{}l@{\quad}l@{}}
+    \rojo{Búsqueda clásica} & del orden de $N$ \\[1mm]
+    \verde{Algoritmo de Grover} & del orden de $\sqrt{N}$
+  \end{tabular}
+
+  \vspace{5mm}
+  % Barras a escala para N = 1 000 000 (números de la Sección 1)
+  \begin{tikzpicture}
+    \node[anchor=west, inner sep=0pt, font=\small] at (0,2.5)
+      {Para $N = 1\,000\,000$ de bóvedas:};
+    \node[anchor=west, inner sep=0pt, font=\small, text=rojoUN] at (0,1.82)
+      {unas $500\,000$ consultas};
+    \fill[rojoUN] (0,1.18) rectangle (6.2,1.52);
+    \node[anchor=west, inner sep=0pt, font=\small, text=verdeOscuroUN] at (0,0.64)
+      {unas $785$ consultas};
+    \fill[verdeOscuroUN] (0,0) rectangle (0.00973,0.34);
+    \draw[-latex, grisOscuroUN] (1.0,0.17) -- (0.12,0.17);
+    \node[anchor=west, font=\footnotesize, text=grisOscuroUN] at (1.0,0.17)
+      {barra a la misma escala};
+  \end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  4. Búsqueda clásica  (Sección 3)
+% ====================================================================
+\begin{frame}{Búsqueda clásica}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.41\textwidth}
+  \textbf{Búsqueda exhaustiva:} una bóveda tras otra.
+
+  \vspace{3mm}
+  \begin{tikzpicture}
+    \foreach \i in {0,...,7}{
+      \ifnum\i<5
+        \node[consultada] at (0.66*\i,0) {$0$};
+      \else\ifnum\i=5
+        \node[cajita, draw=rojoUN, fill=rojoUN!12, line width=1pt, text=rojoUN]
+          at (0.66*\i,0) {$1$};
+      \else
+        \node[libre] at (0.66*\i,0) {};
+      \fi\fi
+    }
+    \draw[-latex, grisOscuroUN, line width=0.6pt] (-0.28,0.5) -- (3.58,0.5);
+    \node[font=\footnotesize, text=grisOscuroUN, anchor=south] at (1.65,0.5)
+      {orden de consulta};
+    \node[font=\footnotesize, anchor=north] at (2.31,-0.4)
+      {$n = 3$, $w = 101$: $6$ consultas};
+  \end{tikzpicture}
+
+  \vspace{4mm}
+  \begin{tabular}{@{}l@{\quad}l@{}}
+    Peor caso & $N - 1$ \\[2.5mm]
+    Promedio & $\dfrac{(N-1)(N+2)}{2N} \approx \dfrac{N}{2}$
+  \end{tabular}
+\end{column}
+\begin{column}{0.55\textwidth}
+  \begin{teorema}[Número mínimo de consultas clásicas]
+    Toda estrategia clásica determinista que encuentre la gema con
+    certeza hace al menos $N - 1$ consultas para alguna $w$.
+  \end{teorema}
+  \centering
+  \vspace{1mm}
+  % Idea de la demostración
+  \begin{tikzpicture}
+    \foreach \fila/\y/\g in {u/0/2, v/-0.9/6}{
+      \node[anchor=east, font=\small] at (-0.5,\y) {Gema en $\fila$};
+      \foreach \i in {0,...,7}{
+        \ifnum\i=2
+          \node[libre] (c\fila\i) at (0.66*\i,\y) {};
+        \else\ifnum\i=6
+          \node[libre] (c\fila\i) at (0.66*\i,\y) {};
+        \else
+          \node[consultada] (c\fila\i) at (0.66*\i,\y) {$0$};
+        \fi\fi
+      }
+      \gema[0.9]{(0.66*\g,\y)}
+    }
+    \node[font=\small, above=0.6mm] at (cu2.north) {$u$};
+    \node[font=\small, above=0.6mm] at (cu6.north) {$v$};
+  \end{tikzpicture}
+
+  \vspace{1.5mm}
+  \leyenda{Tras $N - 2$ respuestas $0$ quedan dos bóvedas sin consultar,
+  $u$ y $v$:\\ los dos casos son indistinguibles.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  5. El sensor como puerta cuántica  (Sección 4, fig:uf)
+% ====================================================================
+\begin{frame}{El sensor como puerta cuántica}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.44\textwidth}
+  \begin{definicion}[Puerta de consulta]
+    \vspace{-1mm}
+    \[
+      U_f \ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}
+    \]
+    Bóveda $x \in \{0,1\}^n$ y qubit de respuesta $b \in \{0,1\}$.
+  \end{definicion}
+  \begin{itemize}
+    \item Voltea el qubit de respuesta solo si $x = w$.
+    \item $U_f U_f = I$: es unitaria.
+    \item Cada aplicación de $U_f$ es una consulta.
+  \end{itemize}
+\end{column}
+\begin{column}{0.53\textwidth}
+  \centering
+  \begin{tikzpicture}[x=0.8cm, y=1cm]
+    % cables
+    \foreach \y/\izq/\der in {
+        0/{$q_0$:\ $\ket{x_0}$}/{$\ket{x_0}$},
+        1/{$q_1$:\ $\ket{x_1}$}/{$\ket{x_1}$},
+        2/{$q_2$:\ $\ket{x_2}$}/{$\ket{x_2}$},
+        3/{$q_3$:\ $\ket{b}$}/{$\ket{b \oplus f(x)}$}}{
+      \draw[grisOscuroUN] (0,-\y) -- (5,-\y);
+      \node[anchor=east, font=\small] at (-0.1,-\y) {\izq};
+      \node[anchor=west, font=\small] at (5.1,-\y) {\der};
+    }
+    % X antes y después en q_1
+    \node[compuerta] at (1.1,-1) {$X$};
+    \node[compuerta] at (3.9,-1) {$X$};
+    % X multicontrolada
+    \draw[verdeOscuroUN, thick] (2.5,0) -- ($(2.5,-3)+(0,-2mm)$);
+    \foreach \y in {0,1,2}{ \fill[verdeOscuroUN] (2.5,-\y) circle [radius=2.2pt]; }
+    \draw[verdeOscuroUN, thick, fill=white] (2.5,-3) circle [radius=2mm];
+    \draw[verdeOscuroUN, thick] ($(2.5,-3)+(0,2mm)$) -- ($(2.5,-3)+(0,-2mm)$);
+    \draw[verdeOscuroUN, thick] ($(2.5,-3)+(-2mm,0)$) -- ($(2.5,-3)+(2mm,0)$);
+  \end{tikzpicture}
+
+  \vspace{2mm}
+  \leyenda{$n = 3$ y $w = 101$. Las $X$ van en $q_1$ porque $w_1 = 0$:
+  los tres controles valen $1$ solo si $x = 101$.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  6. La marca es un cambio de signo  (Secciones 2 y 4, fig:oraculo)
+% ====================================================================
+\begin{frame}{La marca es un cambio de signo}
+Con el qubit de respuesta en
+$\ket{-} = \frac{1}{\sqrt{2}}\bigl(\ket{0} - \ket{1}\bigr)$,
+una consulta actúa como el \textbf{oráculo de fase} $O_f$:
+\[
+  U_f\ket{x}\ket{-} = (-1)^{f(x)}\ket{x}\ket{-},
+  \qquad\qquad
+  O_f\ket{x} = (-1)^{f(x)}\ket{x}.
+\]
+\vfill
+\centering
+\begin{tikzpicture}[x=0.58cm, y=3.0cm]
+  % --- antes ---
+  \begin{scope}
+    \draw[grisClaroUN] (-0.6,0) -- (8.2,0);
+    \foreach \i in {0,...,7}{
+      \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
+    }
+    \node[anchor=west] at (-0.6,0.55) {Antes de $O_f$};
+    \node[font=\small, text=grisOscuroUN, anchor=east] at (-0.7,0.354) {$\tfrac{1}{\sqrt 8}$};
+    \node[font=\small, text=rojoUN] at (5.35,-0.09) {$w$};
+  \end{scope}
+  % --- flecha ---
+  \draw[-latex, thick, grisOscuroUN] (9.1,0.18) -- node[above]{$O_f$} (11.3,0.18);
+  % --- después ---
+  \begin{scope}[shift={(12.9,0)}]
+    \draw[grisClaroUN] (-0.6,0) -- (8.2,0);
+    \foreach \i in {0,...,7}{
+      \ifnum\i=5
+        \fill[rojoUN] (\i,0) rectangle ++(0.7,-0.354);
+      \else
+        \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
+      \fi
+    }
+    \node[anchor=west] at (-0.6,0.55) {Después de $O_f$};
+    \node[font=\small, text=rojoUN, anchor=west] at (5.8,-0.3) {$-\tfrac{1}{\sqrt 8}$};
+    \node[font=\small, text=rojoUN] at (5.35,0.09) {$w$};
+  \end{scope}
+\end{tikzpicture}
+\vfill
+\begin{mensaje}
+  Por sí solo, el cambio de signo no altera ninguna probabilidad:
+  $\abs{-\alpha_w}^2 = \abs{\alpha_w}^2$.
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  7. El difusor  (Sección 5, fig:iteracion)
+% ====================================================================
+\begin{frame}{El difusor: reflexión respecto al promedio}
+\vspace{-3mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.50\textwidth}
+  \begin{definicion}[Difusor]
+    \vspace{-3mm}
+    \[
+      D = 2\ketbra{s}{s} - I,
+      \quad
+      \ket{s} = \frac{1}{\sqrt{N}} \sum_{x} \ket{x}
+    \]
+    \vspace{-4mm}
+  \end{definicion}
+\end{column}
+\begin{column}{0.46\textwidth}
+  \vspace{1.5mm}
+  Cada amplitud $\alpha_x$ pasa a $2\mu - \alpha_x$, donde $\mu$ es el
+  promedio de las amplitudes.
+
+  \vspace{1mm}
+  \gris{Una iteración: primero $O_f$, después $D$.}
+\end{column}
+\end{columns}
+\vfill
+\centering
+\begin{tikzpicture}[x=0.40cm, y=1.6cm]
+  % --- |s> ---
+  \begin{scope}
+    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
+    \foreach \i in {0,...,7}{
+      \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
+    }
+    \node[anchor=west] at (-0.4,1.1) {Estado $\ket{s}$};
+    \node[font=\small, text=grisOscuroUN, anchor=south] at (3.85,0.38) {todas $\tfrac{1}{\sqrt 8}$};
+    \node[font=\small, text=rojoUN] at (5.35,-0.11) {$w$};
+  \end{scope}
+  % --- flecha ---
+  \draw[-latex, thick, grisOscuroUN] (8.9,0.2) -- node[above]{$O_f$} (11.2,0.2);
+  % --- después del oráculo ---
+  \begin{scope}[shift={(12.3,0)}]
+    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
+    \foreach \i in {0,...,7}{
+      \ifnum\i=5
+        \fill[rojoUN] (\i,0) rectangle ++(0.7,-0.354);
+      \else
+        \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
+      \fi
+    }
+    \draw[dashed, grisOscuroUN] (-0.4,0.265) -- (8.1,0.265);
+    \node[font=\small, text=grisOscuroUN, anchor=south west] at (-0.4,0.38)
+      {promedio $\mu = \tfrac{3}{4} \cdot \tfrac{1}{\sqrt 8}$};
+    \node[anchor=west] at (-0.4,1.1) {Después de $O_f$};
+    \node[font=\small, text=rojoUN, anchor=east] at (4.9,-0.25) {$-\tfrac{1}{\sqrt 8}$};
+  \end{scope}
+  % --- flecha ---
+  \draw[-latex, thick, grisOscuroUN] (21.2,0.2) -- node[above]{$D$} (23.5,0.2);
+  % --- después del difusor ---
+  \begin{scope}[shift={(24.6,0)}]
+    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
+    \foreach \i in {0,...,7}{
+      \ifnum\i=5
+        \fill[rojoUN] (\i,0) rectangle ++(0.7,0.884);
+      \else
+        \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.177);
+      \fi
+    }
+    \draw[dashed, grisOscuroUN] (-0.4,0.265) -- (8.1,0.265);
+    \node[anchor=west] at (-0.4,1.1) {Después de $D$};
+    \node[font=\small, text=rojoUN, anchor=east] at (4.9,0.76) {$\tfrac{5}{2} \cdot \tfrac{1}{\sqrt 8}$};
+    \node[font=\small, text=grisOscuroUN, anchor=south west] at (-0.4,0.3) {$\tfrac{1}{2} \cdot \tfrac{1}{\sqrt 8}$};
+    \node[font=\small, text=rojoUN] at (5.35,-0.11) {$w$};
+  \end{scope}
+\end{tikzpicture}
+\vfill
+\begin{mensaje}
+  Probabilidad de medir $w$: de $\frac{1}{8}$ a $\frac{25}{32} \approx 0{,}78$
+  con una iteración y a $\frac{121}{128} \approx 0{,}945$ con dos
+  ($n = 3$).
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  8. El circuito de Grover  (Sección 5, fig:circuito y fig:qiskit)
+% ====================================================================
+\begin{frame}{El circuito de Grover}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.56\textwidth}
+  \centering
+  \begin{tikzpicture}[x=0.8cm, y=0.86cm]
+    % cables
+    \draw[grisOscuroUN] (0,0) -- (7.6,0);
+    \draw[grisOscuroUN] (0,-1.3) -- (7.6,-1.3);
+    \draw[grisOscuroUN] (0,-2.35) -- (7.6,-2.35);
+    \node[anchor=east, font=\small] at (-0.1,0) {$q_0$:\ $\ket{0}$};
+    \node[anchor=east, font=\small] at (-0.1,-0.58) {$\vdots$\hspace{5mm}};
+    \node[anchor=east, font=\small] at (-0.1,-1.3) {$q_{n-1}$:\ $\ket{0}$};
+    \node[anchor=east, font=\small] at (-0.1,-2.35) {$q_n$:\ $\ket{0}$};
+    % preparación
+    \node[compuerta] at (1.8,0) {$H$};
+    \node[compuerta] at (1.8,-1.3) {$H$};
+    \node[font=\small] at (1.8,-0.58) {$\vdots$};
+    \node[compuerta] at (0.9,-2.35) {$X$};
+    \node[compuerta] at (1.8,-2.35) {$H$};
+    % iteración
+    \draw[bloque] (2.95,0.42) rectangle (4.05,-2.77);
+    \node at (3.5,-1.17) {$U_f$};
+    \draw[bloque] (4.75,0.42) rectangle (5.65,-1.72);
+    \node at (5.2,-0.65) {$D$};
+    \draw[decorate, decoration={brace, mirror, amplitude=5pt}, grisOscuroUN]
+         (2.85,-2.98) -- node[below=6pt, font=\small, text=black]{se repite $k$ veces} (5.75,-2.98);
+    % medición
+    \foreach \y in {0,-1.3}{
+      \draw[grisOscuroUN, fill=white] (6.6,\y-0.32) rectangle (7.3,\y+0.32);
+      \draw[grisOscuroUN] (6.73,\y-0.12) arc [start angle=180, end angle=0, radius=1.76mm];
+      \draw[grisOscuroUN, -latex] (6.95,\y-0.14) -- (7.17,\y+0.2);
+    }
+    \node[font=\small] at (6.95,-0.58) {$\vdots$};
+    % estados
+    \foreach \x/\e in {0.25/0, 2.45/1, 4.4/2, 6.05/3}{
+      \draw[dashed, rojoUN] (\x,0.62) -- (\x,-2.77);
+      \node[font=\small, text=rojoUN] at (\x,0.9) {$\ket{\psi_\e}$};
+    }
+  \end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{resultados/circuito_grover_n3.png}
+
+  \leyenda{En Qiskit, para $n = 3$ y $w = 101$: $k = 2$ iteraciones.}
+
+  \vspace{1.5mm}
+  \raggedright
+  {\small
+  $\ket{\psi_1} = \ket{s}\ket{-}$\\[1mm]
+  $\ket{\psi_2} = \bigl(O_f\ket{s}\bigr)\ket{-}$\\[1mm]
+  $\ket{\psi_3} = \bigl(D\,O_f\ket{s}\bigr)\ket{-}$\par}
+\end{column}
+\end{columns}
+\vfill
+\begin{mensaje}
+  Cada bloque $U_f$ es una consulta: el algoritmo hace exactamente $k$
+  consultas y al final se mide la bóveda.
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  9. Geometría  (Sección 6, fig:geometria)
+% ====================================================================
+\begin{frame}{Geometría: cada iteración es un giro}
+En el plano de $\ket{w}$ y $\ket{r}$ (las bóvedas vacías):\quad
+$\ket{s} = \sin\theta\,\ket{w} + \cos\theta\,\ket{r}$,\quad
+$\sin\theta = \dfrac{1}{\sqrt{N}}$.
+\vfill
+\centering
+\begin{tikzpicture}[>=latex, scale=0.86]
+  \def\radio{2.6}
+  \def\ang{20.705}
+  % ---------- una iteración: dos reflexiones ----------
+  \begin{scope}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (3.45,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-1.15) -- (0,3.1) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (-26:\radio) arc (-26:100:\radio);
+    \draw[dotted, thick, verdeOscuroUN] (0,0) -- (\ang:3.55);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \node[font=\small, text=verdeOscuroUN, anchor=west] at (\ang:3.58) {$\ket{s}$};
+    \draw[->, thick, dashed, grisOscuroUN] (0,0) -- (-\ang:\radio)
+         node[right, font=\small] {$O_f\ket{s}$};
+    \draw[->, very thick, rojoUN] (0,0) -- (3*\ang:\radio)
+         node[above right, font=\small] {$D\,O_f\ket{s}$};
+    \draw (1.1,0) arc (0:\ang:1.1);
+    \node[font=\small] at (\ang/2:1.35) {$\theta$};
+    \draw (1.1,0) arc (0:-\ang:1.1);
+    \node[font=\small] at (-\ang/2:1.35) {$\theta$};
+    \draw (\ang:1.6) arc (\ang:3*\ang:1.6);
+    \node[font=\small] at (2*\ang:1.9) {$2\theta$};
+  \end{scope}
+  % ---------- iteraciones sucesivas ----------
+  \begin{scope}[xshift=7.9cm]
+    \draw[->, grisOscuroUN] (-1.2,0) -- (3.45,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.35) -- (0,3.1) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:112:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio)
+         node[right, font=\small] {$k = 0$};
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (3*\ang:\radio)
+         node[above right, font=\small] {$k = 1$};
+    \draw[->, very thick, rojoUN] (0,0) -- (5*\ang:\radio)
+         node[above left, font=\small] {$k = 2$};
+    \draw (1.1,0) arc (0:\ang:1.1);
+    \node[font=\small] at (\ang/2:1.35) {$\theta$};
+    \draw (\ang:1.45) arc (\ang:3*\ang:1.45);
+    \node[font=\small] at (2*\ang:1.75) {$2\theta$};
+    \draw (3*\ang:1.75) arc (3*\ang:5*\ang:1.75);
+    \node[font=\small] at (4*\ang:2.05) {$2\theta$};
+  \end{scope}
+\end{tikzpicture}
+\vfill
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.48\textwidth}
+  \centering
+  $O_f$ refleja respecto a $\ket{r}$;\\ $D$ refleja respecto a $\ket{s}$.
+\end{column}
+\begin{column}{0.48\textwidth}
+  \centering
+  \rojo{Resultado: un giro de $2\theta$ hacia $\ket{w}$}\\
+  \gris{($N = 8$, $\theta \approx 20{,}7^\circ$).}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  10. Cuántas iteraciones  (Secciones 5 y 6, tab:iteraciones)
+% ====================================================================
+\begin{frame}{Cuántas iteraciones}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.50\textwidth}
+  \begin{teorema}[Probabilidad de éxito]
+    Después de $k$ iteraciones el ángulo es $(2k+1)\theta$, y la
+    probabilidad de medir $w$ es
+    \[
+      P_k = \sin^2\bigl((2k+1)\theta\bigr).
+    \]
+  \end{teorema}
+  \vspace{1mm}
+  Máximo cuando $(2k+1)\theta \approx \dfrac{\pi}{2}$. Como
+  $\theta \approx \dfrac{1}{\sqrt{N}}$:
+  \[
+    k = \Bigl\lfloor \frac{\pi}{4} \sqrt{N} \Bigr\rfloor
+  \]
+\end{column}
+\begin{column}{0.46\textwidth}
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{ccccc}
+    \toprule
+    $n$ & $N$ & \rojo{Clásico} & \verde{Grover} & $P_k$ \\[-1mm]
+        &     & \rojo{$N - 1$} & \verde{$k$}    &       \\
+    \midrule
+    2 & 4  & 3  & 1 & $1$ \\
+    3 & 8  & 7  & 2 & $0{,}945$ \\
+    4 & 16 & 15 & 3 & $0{,}961$ \\
+    5 & 32 & 31 & 4 & $0{,}999$ \\
+    6 & 64 & 63 & 6 & $0{,}997$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2.5mm}
+  \leyenda{Consultas en el peor caso clásico y consultas de Grover,
+  con su probabilidad de éxito.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  11. Hay que detenerse a tiempo  (Sección 6, fig:iteraciones, izquierda)
+% ====================================================================
+\begin{frame}{Hay que detenerse a tiempo}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.62\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+      width=8.4cm, height=5.9cm,
+      axis lines=left,
+      xmin=-0.5, xmax=11.8, ymin=0, ymax=1.14,
+      xtick={0,2,4,6,8,10},
+      ytick={0,0.25,0.5,0.75,1},
+      xlabel={Iteraciones $k$}, ylabel={Probabilidad de medir $w$},
+      title={$N = 16$},
+      label style={font=\small}, tick label style={font=\small},
+      title style={font=\small},
+    ]
+    \addplot[verdeOscuroUN, thick, domain=0:11, samples=200]
+        {sin(deg((2*x+1)*0.252680))^2};
+    \addplot[only marks, mark=*, mark size=1.8pt, verdeOscuroUN] coordinates {
+        (0,0.0625) (1,0.4727) (2,0.9084) (4,0.5817) (5,0.1262) (6,0.0203)
+        (7,0.3651) (8,0.8361) (9,0.9920) (10,0.6855) (11,0.2058)};
+    \addplot[only marks, mark=*, mark size=2.6pt, rojoUN] coordinates {(3,0.9613)};
+    \node[font=\small, text=rojoUN, anchor=south] at (axis cs:3,0.985) {$k = 3$};
+    \node[font=\footnotesize, text=verdeOscuroUN, anchor=west] at (axis cs:4.15,0.6) {$k = 4$};
+    \node[font=\footnotesize, text=verdeOscuroUN, anchor=west] (k6) at (axis cs:7.0,0.15) {$k = 6$};
+    \draw[-latex, verdeOscuroUN, thin] (k6.west) -- (axis cs:6.15,0.035);
+    \addplot[dashed, grisOscuroUN, domain=-0.5:11.8, samples=2] {0.0625};
+    \node[font=\footnotesize, text=grisOscuroUN, anchor=south] at (axis cs:9.6,0.07) {azar};
+  \end{axis}
+  \end{tikzpicture}
+\end{column}
+\begin{column}{0.36\textwidth}
+  \vspace{4mm}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}l@{\quad}l@{}}
+    \rojo{$k = 3$} & \rojo{$P_3 \approx 0{,}961$} \\
+    $k = 4$ & $P_4 \approx 0{,}582$ \\
+    $k = 6$ & $P_6 \approx 0{,}020$ \\
+  \end{tabular}
+
+  \vspace{4mm}
+  Con $k = 6$ el resultado es peor que el azar,
+  $\frac{1}{16} \approx 0{,}063$.
+
+  \vspace{4mm}
+  El estado sigue girando y se aleja de $\ket{w}$: para detenerse hay
+  que conocer $N$.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  12. De dónde sale la ventaja  (Sección 6, fig:iteraciones, derecha)
+% ====================================================================
+\begin{frame}{De dónde sale la ventaja}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.56\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+      width=7.9cm, height=5.9cm,
+      axis lines=left,
+      xmin=-1, xmax=27, ymin=0, ymax=1.14,
+      xtick={0,5,10,15,20,25},
+      ytick={0,0.25,0.5,0.75,1},
+      xlabel={Consultas $k$}, ylabel={Probabilidad de encontrar $w$},
+      title={$N = 1024$},
+      label style={font=\small}, tick label style={font=\small},
+      title style={font=\small},
+    ]
+    \addplot[verdeOscuroUN, thick, domain=0:25, samples=200]
+        {sin(deg((2*x+1)*0.031255))^2};
+    \addplot[rojoUN, thick, dashed, domain=0:25, samples=2] {x/1024};
+    \node[font=\small, text=verdeOscuroUN, anchor=south east] at (axis cs:17,0.80) {Grover};
+    \node[font=\small, text=rojoUN, anchor=south] at (axis cs:18,0.04) {clásico: $k/N$};
+  \end{axis}
+  \end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+  \vspace{1mm}
+  \begin{itemize}
+    \setlength{\itemsep}{2.2mm}
+    \item \rojo{Clásico:} se suman probabilidades, $k/N$.
+    \item \verde{Grover:} se suman amplitudes; la probabilidad crece
+          como $k^2$.
+    \item No es «probar todas las bóvedas a la vez»: al medir sale una
+          sola.
+    \item Mejora cuadrática, la mayor posible (Bennett, Bernstein,
+          Brassard y Vazirani, 1997).
+  \end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  13. Implementación  (Sección 7, tab:funciones)
+% ====================================================================
+\begin{frame}[fragile]{Implementación}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.67\textwidth}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}l@{\hspace{3.5mm}}l@{}}
+    \toprule
+    Archivo & Qué implementa \\
+    \midrule
+    \texttt{sensor.py}      & Función de búsqueda $f$ y sensor que cuenta consultas \\
+    \texttt{clasico.py}     & Búsqueda exhaustiva \\
+    \texttt{oraculo.py}     & Puerta $U_f$ \\
+    \texttt{grover.py}      & Difusor $D$, circuito y simulador ideal \\
+    \texttt{iteraciones.py} & Probabilidad $P_k$ según las iteraciones \\
+    \texttt{comparacion.py} & Prueba reproducible \\
+    \texttt{hardware.py}    & Ruido simulado y hardware \\
+    \texttt{esperas.py}     & Ruido simulado con las esperas de los qubits \\
+    \texttt{tiempos.py}     & Tiempos clásicos y latencia por consulta \\
+    \texttt{contraste.py}   & Contraste con Bernstein--Vazirani \\
+    \bottomrule
+  \end{tabular}
+\end{column}
+\begin{column}{0.30\textwidth}
+  \vspace{2mm}
+  Búsqueda clásica en Python y algoritmo de Grover en Qiskit.
+
+  \vspace{3mm}
+  Ninguno de los dos conoce $w$: solo consultan el sensor.
+
+  \vspace{3mm}
+  $U_f$ entra al circuito como \textbf{caja negra}, un bloque por
+  iteración.
+\end{column}
+\end{columns}
+\vfill
+\begin{lstlisting}[style=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true]
+for _ in range(k):
+    qc.append(oraculo, range(n + 1))   # una consulta, como un solo bloque U_f
+    qc.append(difusor(n), range(n))
+\end{lstlisting}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  14. Prueba reproducible  (Sección 7, salida de comparacion.py)
+% ====================================================================
+\begin{frame}{Prueba reproducible en el simulador ideal}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ccc c ccc}
+  \toprule
+   & & & \rojo{Búsqueda clásica} & \multicolumn{3}{c}{\verde{Grover: $1000$ intentos en el simulador ideal}} \\
+  \cmidrule(lr){4-4}\cmidrule(lr){5-7}
+  $n$ & $N$ & $w$ & Consultas & Consultas por intento & Aciertos & Probabilidad teórica \\
+  \midrule
+  2 & 4  & 0  & 1  & 1 & 1000 & $1{,}000$ \\
+  3 & 8  & 5  & 6  & 2 & 938  & $0{,}945$ \\
+  4 & 16 & 3  & 4  & 3 & 964  & $0{,}961$ \\
+  5 & 32 & 14 & 15 & 4 & 1000 & $0{,}999$ \\
+  6 & 64 & 53 & 54 & 6 & 996  & $0{,}997$ \\
+  \bottomrule
+\end{tabular}
+\vfill
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.31\textwidth}
+  \raggedright
+  La misma gema $w$ para los dos algoritmos, con semilla fija ($2026$).
+\end{column}
+\begin{column}{0.31\textwidth}
+  \raggedright
+  \rojo{Clásico:} $w + 1$ consultas, hasta $N - 1$.\\
+  \verde{Grover:} siempre $k$.
+\end{column}
+\begin{column}{0.31\textwidth}
+  \raggedright
+  Aciertos acordes con la teoría: para $n = 3$, $938$ frente a
+  $945 \pm 7$.
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  15. Del circuito ideal al dispositivo  (Sección 8, tab:transpilado)
+% ====================================================================
+\begin{frame}{Del circuito ideal al dispositivo}
+\vspace{-2mm}
+\centering
+\begin{tikzpicture}
+  \node[paso=verdeOscuroUN] (ideal) at (0,0)
+    {Circuito ideal\\ $U_f$ y $D$ como bloques};
+  \node[paso=rojoUN, anchor=west] (nativo) at (4.0,0)
+    {Solo compuertas nativas: $X$, $\sqrt{X}$, $R_z$ y \texttt{cz}\\
+     \texttt{cz} solo entre vecinos (tres como máximo)};
+  \draw[-latex, thick, grisOscuroUN] (ideal.east) --
+    node[above, font=\footnotesize] {transpilar} (nativo.west);
+\end{tikzpicture}
+
+\vspace{2.5mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.41\textwidth}
+  \textbf{\texttt{ibm\_kingston}}, $156$ qubits
+
+  \vspace{1.5mm}
+  {\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l@{\quad}l@{}}
+    \multicolumn{2}{@{}l}{\gris{Probabilidad de error}} \\
+    Compuerta \texttt{cz}     & $\approx 0{,}2\%$ \\
+    Compuerta de un qubit      & $\approx 0{,}02\%$ \\
+    Medición                   & $\approx 1\%$ \\[1mm]
+    $T_1$ / $T_2$              & $\approx 280$ / $140\ \mu$s \\
+  \end{tabular}\par}
+\end{column}
+\begin{column}{0.57\textwidth}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.0}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{cccccc}
+    \toprule
+    $n$ & $k$ & \texttt{cz} & Profundidad & Duración & $p_0$ \\[-0.5mm]
+        &     &             &             & ($\mu$s) & (\%)  \\
+    \midrule
+    2 & 1 & 7    & 34   & 3{,}14   & 97{,}7 \\
+    3 & 2 & 54   & 208  & 8{,}70   & 89{,}0 \\
+    4 & 3 & 252  & 794  & 28{,}98  & 63{,}1 \\
+    5 & 4 & 733  & 1915 & 67{,}99  & 26{,}3 \\
+    6 & 6 & \rojo{2090} & \rojo{4739} & \rojo{166{,}45} & \rojo{2{,}5} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5mm}
+  \leyenda{$p_0$: probabilidad de que no falle ninguna operación.}
+\end{column}
+\end{columns}
+\vfill
+\begin{mensaje}
+  Con $n = 6$: solo $6$ consultas, pero $2090$ compuertas \texttt{cz} y
+  $166\ \mu$s, más que $T_2$.
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  16. Ensayo con ruido simulado  (Sección 8, tab:simulado y fig:aciertos)
+%      FakeKingston, 4000 disparos por tamaño
+% ====================================================================
+\begin{frame}{Ensayo con ruido simulado}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.1cm, height=5.3cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0, ymax=112,
+    xtick={2,3,4,5,6},
+    ytick={0,25,50,75,100},
+    xlabel={Número de qubits $n$}, ylabel={Aciertos (\%)},
+    label style={font=\small}, tick label style={font=\small},
+  ]
+  \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+      (2,100.00) (3,94.53) (4,96.13) (5,99.92) (6,99.66)};
+  \node[font=\footnotesize, text=grisOscuroUN, anchor=south]
+    at (axis cs:5.5,101) {Teórico, $P_k$};
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt,
+           error bars/.cd, y dir=both, y explicit] coordinates {
+      (2,97.60) +- (0,0.47) (3,83.97) +- (0,1.14) (4,60.52) +- (0,1.51)
+      (5,26.05) +- (0,1.36) (6,3.58) +- (0,0.58)};
+  \node[font=\footnotesize, text=verdeOscuroUN, anchor=south west]
+    at (axis cs:4.2,62) {Ruido simulado};
+  \addplot[grisOscuroUN, dashed, mark=o, mark size=1.6pt, mark options={solid}] coordinates {
+      (2,25.000) (3,12.500) (4,6.250) (5,3.125) (6,1.562)};
+  \node[font=\footnotesize, text=grisOscuroUN, anchor=south west]
+    at (axis cs:2.3,23) {Azar, $1/N$};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+    width=7.1cm, height=5.3cm,
+    axis lines=left,
+    xmin=1.6, xmax=6.5, ymin=0.7, ymax=20000,
+    xtick={2,3,4,5,6},
+    xlabel={Número de qubits $n$}, ylabel={Cantidad (escala log.)},
+    label style={font=\small}, tick label style={font=\small},
+    legend style={font=\footnotesize, draw=none, fill=none,
+                  at={(0.03,0.97)}, anchor=north west, row sep=-1pt},
+    legend cell align=left,
+  ]
+  \addplot[rojoUN, thick, mark=triangle*, mark size=2pt] coordinates {
+      (2,34) (3,208) (4,794) (5,1915) (6,4739)};
+  \addlegendentry{Profundidad}
+  \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+      (2,7) (3,54) (4,252) (5,733) (6,2090)};
+  \addlegendentry{Compuertas \texttt{cz}}
+  \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+      (2,1) (3,2) (4,3) (5,4) (6,6)};
+  \addlegendentry{Consultas, $k$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\vfill
+\begin{mensaje}
+  Con el ruido simulado de \texttt{ibm\_kingston} y $4000$ disparos por
+  tamaño, los aciertos son $97{,}6$; $84{,}0$; $60{,}5$; $26{,}1$ y
+  $3{,}6\%$ ($n = 2$ a $6$): caen a medida que crece el circuito.
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  17. Diseño del experimento  (Sección 8, «Diseño del experimento»)
+% ====================================================================
+\begin{frame}{Diseño del experimento}
+\vspace{-3mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.53\textwidth}
+  \begin{tcolorbox}[cajaUN=rojoUN, title={Criterio de éxito, fijado antes de enviar}]
+    \centering
+    Al menos el $50\%$ de los disparos mide $w$.
+
+    \vspace{1mm}
+    \raggedright\small
+    \begin{itemize}
+      \setlength{\itemsep}{0.5mm}
+      \item $w$ es con seguridad la bóveda más frecuente.
+      \item Intentos hasta acertar: geométrica de media $1/p \leq 2$.
+      \item Separa el ensayo: $60{,}5\%$ con $n = 4$ y $26{,}1\%$
+            con $n = 5$.
+    \end{itemize}
+  \end{tcolorbox}
+  \textbf{$M = 4000$ disparos} por tamaño: el intervalo del $95\%$
+  tiene una mitad del ancho de $1{,}96\sqrt{0{,}25/4000} \approx 1{,}5$
+  puntos, como máximo.
+\end{column}
+\begin{column}{0.43\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \node[ronda=grisOscuroUN] (piloto) at (0,0)
+      {\textbf{Piloto:} $n = 2$ y $3$\\ $1000$ disparos, \ $\approx 0{,}5$ s};
+    \node[ronda=verdeOscuroUN] (principal) at (0,-1.65)
+      {\textbf{Ronda principal:} $n = 2$ a $6$\\ $4000$ disparos, \ $\approx 6{,}1$ s};
+    \draw[-latex, thick, grisOscuroUN] (piloto) -- (principal);
+  \end{tikzpicture}
+
+  \vspace{1mm}
+  \leyenda{Cada ronda en un solo trabajo: misma calibración.}
+
+  \vspace{3mm}
+  \raggedright
+  {\small Plan abierto: $10$ minutos de procesador cada $28$ días.\par}
+  \vspace{1.5mm}
+  % Barra a escala: 600 s de cupo frente a los 12 s que consumieron las dos rondas
+  \begin{tikzpicture}
+    \draw[grisClaroUN, fill=grisClaroUN!25] (0,0) rectangle (5.6,0.34);
+    \fill[verdeOscuroUN] (0,0) rectangle (0.112,0.34);
+    \node[anchor=west, font=\footnotesize, text=grisOscuroUN] at (0.17,0.17)
+      {consumo de las dos rondas: $12$ s, el $2\%$};
+    \node[anchor=north east, font=\footnotesize, text=grisOscuroUN]
+      at (5.6,-0.05) {$10$ min};
+  \end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ====================================================================
+%  18. Resultados en el dispositivo  (Sección 8, tab:hardware y fig:hardware)
+%      ibm_kingston, 17 de diciembre de 2026, 4000 disparos por tamaño
+% ====================================================================
+\begin{frame}{Resultados en el dispositivo}
+\vspace{-2mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.45\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+      width=6.3cm, height=4.8cm,
+      axis lines=left,
+      xmin=1.6, xmax=6.5, ymin=0, ymax=112,
+      xtick={2,3,4,5,6},
+      % debajo de cada tamaño, las compuertas cz del circuito transpilado
+      xticklabels={{$2$\\\scriptsize\color{rojoUN}$7$},
+                   {$3$\\\scriptsize\color{rojoUN}$54$},
+                   {$4$\\\scriptsize\color{rojoUN}$252$},
+                   {$5$\\\scriptsize\color{rojoUN}$733$},
+                   {$6$\\\scriptsize\color{rojoUN}$2090$}},
+      xticklabel style={align=center},
+      ytick={0,25,50,75,100},
+      xlabel={Qubits $n$ y, en rojo, compuertas \texttt{cz}},
+      ylabel={Aciertos (\%)},
+      label style={font=\small}, tick label style={font=\small},
+    ]
+    \addplot[grisOscuroUN, densely dotted, thick, domain=1.6:6.5, samples=2] {50};
+    \node[font=\footnotesize, text=grisOscuroUN, anchor=south east]
+      at (axis cs:6.45,51) {criterio, $50\%$};
+    \addplot[grisOscuroUN, thick, mark=square*, mark size=1.6pt] coordinates {
+        (2,100.00) (3,94.53) (4,96.13) (5,99.92) (6,99.66)};
+    \addplot[verdeOscuroUN, thick, mark=*, mark size=1.8pt] coordinates {
+        (2,97.60) (3,83.97) (4,60.52) (5,26.05) (6,3.58)};
+    \addplot[verdeOscuroUN, thick, dashed, mark=diamond*, mark size=2.2pt,
+             mark options={solid}] coordinates {
+        (2,96.50) (3,79.22) (4,42.88) (5,13.82) (6,1.35)};
+    \addplot[rojoUN, thick, mark=triangle*, mark size=2.2pt,
+             error bars/.cd, y dir=both, y explicit] coordinates {
+        (2,93.42) +- (0,0.77) (3,61.17) +- (0,1.51) (4,17.30) +- (0,1.17)
+        (5,5.65) +- (0,0.72) (6,2.12) +- (0,0.45)};
+    \addplot[grisOscuroUN, dashed, mark=o, mark size=1.6pt, mark options={solid}] coordinates {
+        (2,25.000) (3,12.500) (4,6.250) (5,3.125) (6,1.562)};
+  \end{axis}
+  \end{tikzpicture}
+\end{column}
+\begin{column}{0.53\textwidth}
+  \raggedleft
+  \footnotesize
+  \renewcommand{\arraystretch}{1.0}
+  \setlength{\tabcolsep}{3.2pt}
+  % cada fila es una curva de la figura; la primera columna hace de leyenda
+  \begin{tabular}{@{}c@{\ }l ccccc@{}}
+    \toprule
+     & Aciertos (\%) & $n = 2$ & $3$ & $4$ & $5$ & $6$ \\
+    \midrule
+    \tikz[baseline=-0.6ex]{\draw[grisOscuroUN, thick] (0,0) -- (0.5,0);
+      \fill[grisOscuroUN] (0.19,-0.06) rectangle (0.31,0.06);}
+      & Teórico, $P_k$ & 100{,}0 & 94{,}5 & 96{,}1 & 99{,}9 & 99{,}7 \\
+    \tikz[baseline=-0.6ex]{\draw[verdeOscuroUN, thick] (0,0) -- (0.5,0);
+      \fill[verdeOscuroUN] (0.25,0) circle (1.8pt);}
+      & Simulado & \textbf{97{,}6} & \textbf{84{,}0} & \textbf{60{,}5} & 26{,}1 & 3{,}6 \\
+    \tikz[baseline=-0.6ex]{\draw[verdeOscuroUN, thick, dashed] (0,0) -- (0.5,0);
+      \fill[verdeOscuroUN] (0.25,0.075) -- (0.31,0) -- (0.25,-0.075) -- (0.19,0) -- cycle;}
+      & Con esperas & \textbf{96{,}5} & \textbf{79{,}2} & 42{,}9 & 13{,}8 & 1{,}4 \\
+    \tikz[baseline=-0.6ex]{\draw[rojoUN, thick] (0,0) -- (0.5,0);
+      \fill[rojoUN] (0.25,0.08) -- (0.32,-0.05) -- (0.18,-0.05) -- cycle;}
+      & \rojo{\texttt{ibm\_kingston}} & \rojo{\textbf{93{,}4}} & \rojo{\textbf{61{,}2}}
+      & \rojo{17{,}3} & \rojo{5{,}7} & \rojo{2{,}1} \\
+    \tikz[baseline=-0.6ex]{\draw[grisOscuroUN, dashed] (0,0) -- (0.5,0);
+      \draw[grisOscuroUN, fill=white] (0.25,0) circle (1.6pt);}
+      & Azar, $1/N$ & 25{,}0 & 12{,}5 & 6{,}3 & 3{,}1 & 1{,}6 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8mm}
+  \raggedright
+  \leyenda{$4000$ disparos por tamaño; en negrilla, los que cumplen el
+  criterio. Piloto ($1000$ disparos, $n = 2$ y $3$): $94{,}0\%$ y
+  $68{,}8\%$.}
+
+  \vspace{1mm}
+  \small
+  El ensayo no contaba lo que pierden los qubits mientras esperan. Con
+  esas esperas, el simulador también pierde el criterio con $n = 4$.
+\end{column}
+\end{columns}
+\vfill
+\begin{mensaje}
+  En \texttt{ibm\_kingston} el criterio se cumple hasta $n = 3$, un tamaño
+  menos que en el ensayo. Con $n = 6$, el intervalo
+  $[1{,}7\%;\ 2{,}6\%]$ apenas supera el azar ($1{,}6\%$).
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  19. Comparación con el algoritmo clásico
+%      (Sección 9, tab:consultas, tab:tiempos y tab:umbral-aciertos)
+% ====================================================================
+\begin{frame}{Comparación con el algoritmo clásico}
+\vspace{-2mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.53\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{semilogyaxis}[
+      width=7.5cm, height=4.9cm,
+      axis lines=left,
+      xmin=1.6, xmax=6.5, ymin=1, ymax=100000,
+      xtick={2,3,4,5,6}, ytick={1,10,100,1000},
+      xlabel={Número de qubits $n$}, ylabel={Consultas},
+      label style={font=\small}, tick label style={font=\small},
+      legend style={font=\scriptsize, draw=none, fill=none,
+                    at={(0.02,0.99)}, anchor=north west, row sep=-1.5pt},
+      legend cell align=left,
+    ]
+    \addplot[rojoUN, thick, dashed, mark=triangle*, mark size=1.8pt, mark options={solid}] coordinates {
+        (2,3) (3,7) (4,15) (5,31) (6,63)};
+    \addlegendentry{Clásica, peor caso}
+    \addplot[rojoUN, thick, mark=triangle*, mark size=1.8pt] coordinates {
+        (2,2.25) (3,4.38) (4,8.44) (5,16.47) (6,32.48)};
+    \addlegendentry{Clásica, promedio}
+    \addplot[verdeOscuroUN, thick, mark=*, mark size=1.6pt] coordinates {
+        (2,2.00) (3,3.17) (4,4.16) (5,5.00) (6,7.02)};
+    \addlegendentry{Grover sin ruido, $(k+1)/P_k$}
+    \addplot[verdeOscuroUN, thick, dashed, mark=o, mark size=1.6pt, mark options={solid}] coordinates {
+        (2,2.14) (3,4.90) (4,23.12) (5,88.50) (6,329.41)};
+    \addlegendentry{Grover en el dispositivo, $(k+1)/\hat{p}$}
+  \end{semilogyaxis}
+  \end{tikzpicture}
+
+  \leyenda{Grover repetido hasta acertar: $k + 1$ consultas por intento.}
+\end{column}
+\begin{column}{0.44\textwidth}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{cccc}
+    \toprule
+    $n$ & $t_c$ ($\mu$s) & $t_q$ ($\mu$s) & $d^*$ ($\mu$s) \\
+    \midrule
+    2 & 1{,}17  & 3{,}04   & 0{,}62 \\
+    3 & 1{,}86  & 8{,}60   & 0{,}96 \\
+    4 & 3{,}32  & 28{,}72  & 1{,}69 \\
+    5 & 6{,}22  & 67{,}67  & 1{,}98 \\
+    6 & 12{,}70 & 166{,}25 & 2{,}44 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5mm}
+  \leyenda{$t_c$: búsqueda clásica, peor caso. $t_q$: un disparo.}
+
+  \vspace{1.5mm}
+  \raggedright
+  Sin espera, la búsqueda clásica es más rápida que un disparo. Con una
+  latencia $d > d^*$ por consulta, más lenta.
+\end{column}
+\end{columns}
+\vfill
+\begin{mensaje}
+  En el dispositivo, Grover repetido hasta acertar solo gasta menos
+  consultas que el peor caso clásico hasta $n = 3$: $4{,}9$ frente a $7$.
+  Con $n = 6$ son unas $329$ frente a $63$.
+\end{mensaje}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  20. Limitaciones  (Sección 10, tab:contraste)
+% ====================================================================
+\begin{frame}{Limitaciones}
+\vspace{-2mm}
+\centering
+\small
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{c ccc c cccc}
+  \toprule
+   & \multicolumn{3}{c}{\verde{Bernstein--Vazirani}} & &
+     \multicolumn{4}{c}{\rojo{Grover}} \\
+  \cmidrule(lr){2-4}\cmidrule(lr){6-9}
+  $n$ & \texttt{cz} & Profundidad & Aciertos (\%) & &
+        Consultas & \texttt{cz} & Profundidad & Aciertos (\%) \\
+  \midrule
+  2 & \verde{1} & 13 & 96{,}5 & & 1 & \rojo{7}    & 34   & 93{,}4 \\
+  3 & \verde{2} & 14 & 93{,}6 & & 2 & \rojo{54}   & 210  & 61{,}2 \\
+  4 & \verde{2} & 14 & 89{,}2 & & 3 & \rojo{252}  & 787  & 17{,}3 \\
+  5 & \verde{3} & 15 & 86{,}1 & & 4 & \rojo{733}  & 1899 & 5{,}7  \\
+  6 & \verde{3} & 15 & 85{,}4 & & 6 & \rojo{2090} & 4750 & 2{,}1  \\
+  \bottomrule
+\end{tabular}
+
+\vspace{0.3mm}
+\leyenda{Una consulta frente a $k$ consultas, con la misma cadena de bits,
+en \texttt{ibm\_kingston} y con $4000$ disparos.}
+
+\vspace{0.5mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.315\textwidth}
+  \raggedright\footnotesize
+  {\small\rojo{El ruido crece con el circuito}\par}
+  \vspace{0.5mm}
+  No con las consultas: cada $U_f$ y cada $D$ llevan una $X$
+  multicontrolada; con $n = 6$, unas $350$ \texttt{cz} por iteración.
+\end{column}
+\begin{column}{0.315\textwidth}
+  \raggedright\footnotesize
+  {\small\rojo{Lo que el modelo no cuenta}\par}
+  \vspace{0.5mm}
+  $U_f$ se construyó conociendo $w$; en la práctica tiene su propio
+  costo. Además hay que conocer $N$.
+\end{column}
+\begin{column}{0.315\textwidth}
+  \raggedright\footnotesize
+  {\small\rojo{Consultas frente a tiempo}\par}
+  \vspace{0.5mm}
+  Ventaja cuadrática, no exponencial. Menos de $4000$ disparos por
+  segundo; con $N = 64$ el circuito dura más que $T_2$.
+\end{column}
+\end{columns}
+\vfill
+\leyenda{Alcance: un dispositivo, una bóveda y una transpilación por
+tamaño;\\ los intervalos solo miden el error de muestreo.}
+\vfill
+\end{frame}
+
+% ====================================================================
+%  21. Conclusiones  (Sección 11)
+% ====================================================================
+\begin{frame}{Conclusiones}
+\vspace{-5mm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.485\textwidth}
+  \begin{tcolorbox}[cajaUN=verdeOscuroUN, title={1. Ventaja en consultas}]
+    \small\raggedright
+    $N - 1$ consultas clásicas frente a
+    $\bigl\lfloor \frac{\pi}{4}\sqrt{N} \bigr\rfloor$: cada iteración
+    gira el estado $2\theta$ hacia $\ket{w}$. En el simulador ideal,
+    los aciertos coinciden con $\sin^2\bigl((2k+1)\theta\bigr)$.
+  \end{tcolorbox}
+  \begin{tcolorbox}[cajaUN=rojoUN, title={3. El límite es el circuito}]
+    \small\raggedright
+    Las consultas pasan de $1$ a $6$; las compuertas \texttt{cz}
+    del circuito transpilado, de $7$ a $2090$.
+  \end{tcolorbox}
+\end{column}
+\begin{column}{0.485\textwidth}
+  \begin{tcolorbox}[cajaUN=rojoUN, title={2. En el dispositivo real}]
+    \small\raggedright
+    Aciertos de $93{,}4\%$ con $n = 2$, $61{,}2\%$ con $n = 3$ y
+    $2{,}1\%$ con $n = 6$: el criterio del $50\%$ solo se cumple hasta
+    $n = 3$.
+  \end{tcolorbox}
+  \begin{tcolorbox}[cajaUN=grisOscuroUN, title={4. Consultas, no tiempo}]
+    \small\raggedright
+    En estos tamaños la búsqueda clásica es más rápida. Grover solo
+    compensa si cada consulta es costosa: pocos $\mu$s con $n \leq 3$,
+    cientos con $n = 6$.
+  \end{tcolorbox}
+\end{column}
+\end{columns}
+\vfill
+\begin{mensaje}
+  La ventaja es real, pero cuadrática y en consultas. Aprovecharla en
+  problemas de tamaño útil requiere tasas de error mucho menores que las
+  actuales.
+\end{mensaje}
+\vfill
+\end{frame}
+
+\end{document}

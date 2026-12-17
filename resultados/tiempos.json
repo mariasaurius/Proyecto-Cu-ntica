@@ -1,0 +1,449 @@
+{
+  "python": "3.14.7",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "procesador": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "rapido": false,
+  "rondas": 40,
+  "archivo_datos": "hardware_principal.json",
+  "dispositivo": "ibm_kingston",
+  "resolucion_reloj_s": 1e-07,
+  "piso_sleep_s": 0.000579350016778335,
+  "costo_espera_activa_s": 2.069088319937388e-07,
+  "tamanos": [
+    {
+      "n": 2,
+      "N": 4,
+      "w": 1,
+      "k": 1,
+      "p_teorica": 1.0,
+      "t_cuantico_s": 3.0399999999999997e-06,
+      "aciertos_cuanticos": 3737,
+      "disparos": 4000,
+      "encuentra_gema": true,
+      "consultas_misma_gema": 2,
+      "consultas_peor": 3,
+      "consultas_promedio": 2.25,
+      "consultas_promedio_formula": 2.25,
+      "t_clasico_peor_s": 1.1666200007312e-06,
+      "t_clasico_promedio_s": 9.090600069612264e-07,
+      "d_umbral_peor_s": 6.244599997562666e-07,
+      "d_umbral_promedio_s": 9.470844413505659e-07,
+      "ensayos_sleep": [
+        {
+          "d_s": 1e-07,
+          "t_s": 0.001684439997188747,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-06,
+          "t_s": 0.0017344600055366755,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-05,
+          "t_s": 0.0017626999993808567,
+          "cruza": true
+        },
+        {
+          "d_s": 0.0001,
+          "t_s": 0.0017710800049826503,
+          "cruza": true
+        },
+        {
+          "d_s": 0.001,
+          "t_s": 0.004154160001780838,
+          "cruza": true
+        }
+      ],
+      "menor_espera_cruce_s": 1e-07,
+      "d_umbral_ajustado_s": 4.175511677625278e-07,
+      "ensayos_espera_activa": [
+        {
+          "d_s": 1.5611499993906664e-07,
+          "t_s": 2.0809600129723547e-06,
+          "cruza": false,
+          "factor": 0.25
+        },
+        {
+          "d_s": 3.122299998781333e-07,
+          "t_s": 2.6522399857640266e-06,
+          "cruza": false,
+          "factor": 0.5
+        },
+        {
+          "d_s": 6.244599997562666e-07,
+          "t_s": 3.4993600100278855e-06,
+          "cruza": true,
+          "factor": 1
+        },
+        {
+          "d_s": 1.2489199995125331e-06,
+          "t_s": 5.470320023596287e-06,
+          "cruza": true,
+          "factor": 2
+        },
+        {
+          "d_s": 2.4978399990250662e-06,
+          "t_s": 9.50552001595497e-06,
+          "cruza": true,
+          "factor": 4
+        }
+      ],
+      "menor_factor_cruce": 1,
+      "fraccion_aciertos": 0.93425,
+      "consultas_esperadas_ideal": 2.0,
+      "consultas_esperadas_grover": 2.1407546160021407,
+      "t_esperado_grover_s": 3.2539470163232534e-06,
+      "d_umbral_aciertos_peor_s": 1.081728062303079e-06,
+      "d_umbral_aciertos_promedio_s": 1.9878279938719205e-06
+    },
+    {
+      "n": 3,
+      "N": 8,
+      "w": 5,
+      "k": 2,
+      "p_teorica": 0.9453125000000001,
+      "t_cuantico_s": 8.603999999999994e-06,
+      "aciertos_cuanticos": 2447,
+      "disparos": 4000,
+      "encuentra_gema": true,
+      "consultas_misma_gema": 6,
+      "consultas_peor": 7,
+      "consultas_promedio": 4.375,
+      "consultas_promedio_formula": 4.375,
+      "t_clasico_peor_s": 1.8555599963292479e-06,
+      "t_clasico_promedio_s": 1.3122996675426689e-06,
+      "d_umbral_peor_s": 9.640628576672496e-07,
+      "d_umbral_promedio_s": 1.6666743617045314e-06,
+      "ensayos_sleep": [
+        {
+          "d_s": 1e-07,
+          "t_s": 0.003951060003601015,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-06,
+          "t_s": 0.003972299990709871,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-05,
+          "t_s": 0.004027640004642308,
+          "cruza": true
+        },
+        {
+          "d_s": 0.0001,
+          "t_s": 0.004028760001529008,
+          "cruza": true
+        },
+        {
+          "d_s": 0.001,
+          "t_s": 0.010874920000787824,
+          "cruza": true
+        }
+      ],
+      "menor_espera_cruce_s": 1e-07,
+      "d_umbral_ajustado_s": 7.571540256735109e-07,
+      "ensayos_espera_activa": [
+        {
+          "d_s": 2.410157144168124e-07,
+          "t_s": 4.579839948564768e-06,
+          "cruza": false,
+          "factor": 0.25
+        },
+        {
+          "d_s": 4.820314288336248e-07,
+          "t_s": 5.861600022763013e-06,
+          "cruza": false,
+          "factor": 0.5
+        },
+        {
+          "d_s": 9.640628576672496e-07,
+          "t_s": 9.528800006955863e-06,
+          "cruza": true,
+          "factor": 1
+        },
+        {
+          "d_s": 1.9281257153344993e-06,
+          "t_s": 1.6572479996830226e-05,
+          "cruza": true,
+          "factor": 2
+        },
+        {
+          "d_s": 3.8562514306689985e-06,
+          "t_s": 3.083887994289398e-05,
+          "cruza": true,
+          "factor": 4
+        }
+      ],
+      "menor_factor_cruce": 1,
+      "fraccion_aciertos": 0.61175,
+      "consultas_esperadas_ideal": 3.173553719008264,
+      "consultas_esperadas_grover": 4.903964037597057,
+      "t_esperado_grover_s": 1.406456885982835e-05,
+      "d_umbral_aciertos_peor_s": 2.2755308621359056e-06,
+      "d_umbral_aciertos_promedio_s": 4.653526362348485e-06
+    },
+    {
+      "n": 4,
+      "N": 16,
+      "w": 5,
+      "k": 3,
+      "p_teorica": 0.9613189697265625,
+      "t_cuantico_s": 2.8723999999999924e-05,
+      "aciertos_cuanticos": 692,
+      "disparos": 4000,
+      "encuentra_gema": true,
+      "consultas_misma_gema": 6,
+      "consultas_peor": 15,
+      "consultas_promedio": 8.4375,
+      "consultas_promedio_formula": 8.4375,
+      "t_clasico_peor_s": 3.323359973728657e-06,
+      "t_clasico_promedio_s": 2.0405448781392083e-06,
+      "d_umbral_peor_s": 1.6933760017514178e-06,
+      "d_umbral_promedio_s": 3.162483569998307e-06,
+      "ensayos_sleep": [
+        {
+          "d_s": 1e-07,
+          "t_s": 0.008364219998475165,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-06,
+          "t_s": 0.008433780004270374,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-05,
+          "t_s": 0.008893279999028891,
+          "cruza": true
+        },
+        {
+          "d_s": 0.0001,
+          "t_s": 0.0093438999960199,
+          "cruza": true
+        },
+        {
+          "d_s": 0.001,
+          "t_s": 0.023238820000551642,
+          "cruza": true
+        }
+      ],
+      "menor_espera_cruce_s": 1e-07,
+      "d_umbral_ajustado_s": 1.486467169757679e-06,
+      "ensayos_espera_activa": [
+        {
+          "d_s": 4.2334400043785445e-07,
+          "t_s": 1.236474371324174e-05,
+          "cruza": false,
+          "factor": 0.25
+        },
+        {
+          "d_s": 8.466880008757089e-07,
+          "t_s": 2.017500008104178e-05,
+          "cruza": false,
+          "factor": 0.5
+        },
+        {
+          "d_s": 1.6933760017514178e-06,
+          "t_s": 3.1288141028012316e-05,
+          "cruza": true,
+          "factor": 1
+        },
+        {
+          "d_s": 3.3867520035028356e-06,
+          "t_s": 5.685961551558322e-05,
+          "cruza": true,
+          "factor": 2
+        },
+        {
+          "d_s": 6.773504007005671e-06,
+          "t_s": 0.00010864711545694333,
+          "cruza": true,
+          "factor": 4
+        }
+      ],
+      "menor_factor_cruce": 1,
+      "fraccion_aciertos": 0.173,
+      "consultas_esperadas_ideal": 4.160949826193235,
+      "consultas_esperadas_grover": 23.121387283236995,
+      "t_esperado_grover_s": 0.00016603468208092442,
+      "d_umbral_aciertos_peor_s": 1.7648312679965437e-05,
+      "d_umbral_aciertos_promedio_s": 6.171798392621475e-05
+    },
+    {
+      "n": 5,
+      "N": 32,
+      "w": 21,
+      "k": 4,
+      "p_teorica": 0.9991823155432941,
+      "t_cuantico_s": 6.76680000000009e-05,
+      "aciertos_cuanticos": 226,
+      "disparos": 4000,
+      "encuentra_gema": true,
+      "consultas_misma_gema": 22,
+      "consultas_peor": 31,
+      "consultas_promedio": 16.46875,
+      "consultas_promedio_formula": 16.46875,
+      "t_clasico_peor_s": 6.2233599834144115e-06,
+      "t_clasico_promedio_s": 3.6177631332784107e-06,
+      "d_umbral_peor_s": 1.9820851618253704e-06,
+      "d_umbral_promedio_s": 3.889198443520151e-06,
+      "ensayos_sleep": [
+        {
+          "d_s": 1e-07,
+          "t_s": 0.018312840000726284,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-06,
+          "t_s": 0.019034940004348754,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-05,
+          "t_s": 0.018857500003650784,
+          "cruza": true
+        },
+        {
+          "d_s": 0.0001,
+          "t_s": 0.018692419992294162,
+          "cruza": true
+        },
+        {
+          "d_s": 0.001,
+          "t_s": 0.04817529999418184,
+          "cruza": true
+        }
+      ],
+      "menor_espera_cruce_s": 1e-07,
+      "d_umbral_ajustado_s": 1.7751763298316315e-06,
+      "ensayos_espera_activa": [
+        {
+          "d_s": 4.955212904563426e-07,
+          "t_s": 2.43685894812911e-05,
+          "cruza": false,
+          "factor": 0.25
+        },
+        {
+          "d_s": 9.910425809126852e-07,
+          "t_s": 4.014230776542368e-05,
+          "cruza": false,
+          "factor": 0.5
+        },
+        {
+          "d_s": 1.9820851618253704e-06,
+          "t_s": 7.154358974777353e-05,
+          "cruza": true,
+          "factor": 1
+        },
+        {
+          "d_s": 3.964170323650741e-06,
+          "t_s": 0.0001337679490321674,
+          "cruza": true,
+          "factor": 2
+        },
+        {
+          "d_s": 7.928340647301482e-06,
+          "t_s": 0.0002660621793415302,
+          "cruza": true,
+          "factor": 4
+        }
+      ],
+      "menor_factor_cruce": 1,
+      "fraccion_aciertos": 0.0565,
+      "consultas_esperadas_ideal": 5.004091768058672,
+      "consultas_esperadas_grover": 88.49557522123894,
+      "t_esperado_grover_s": 0.0011976637168141751,
+      "d_umbral_aciertos_peor_s": 8.957602150490748e-05,
+      "d_umbral_aciertos_promedio_s": null
+    },
+    {
+      "n": 6,
+      "N": 64,
+      "w": 21,
+      "k": 6,
+      "p_teorica": 0.996585680786799,
+      "t_cuantico_s": 0.00016625199999999177,
+      "aciertos_cuanticos": 85,
+      "disparos": 4000,
+      "encuentra_gema": true,
+      "consultas_misma_gema": 22,
+      "consultas_peor": 63,
+      "consultas_promedio": 32.484375,
+      "consultas_promedio_formula": 32.484375,
+      "t_clasico_peor_s": 1.2697756457596253e-05,
+      "t_clasico_promedio_s": 6.590624934688094e-06,
+      "d_umbral_peor_s": 2.437368945117389e-06,
+      "d_umbral_promedio_s": 4.915020685030994e-06,
+      "ensayos_sleep": [
+        {
+          "d_s": 1e-07,
+          "t_s": 0.036665500001981856,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-06,
+          "t_s": 0.03590197999728843,
+          "cruza": true
+        },
+        {
+          "d_s": 1e-05,
+          "t_s": 0.036163040006067605,
+          "cruza": true
+        },
+        {
+          "d_s": 0.0001,
+          "t_s": 0.036283280001953244,
+          "cruza": true
+        },
+        {
+          "d_s": 0.001,
+          "t_s": 0.09865556000731886,
+          "cruza": true
+        }
+      ],
+      "menor_espera_cruce_s": 1e-07,
+      "d_umbral_ajustado_s": 2.2304601131236504e-06,
+      "ensayos_espera_activa": [
+        {
+          "d_s": 6.093422362793473e-07,
+          "t_s": 6.270769293993138e-05,
+          "cruza": false,
+          "factor": 0.25
+        },
+        {
+          "d_s": 1.2186844725586945e-06,
+          "t_s": 0.00010047820531046734,
+          "cruza": false,
+          "factor": 0.5
+        },
+        {
+          "d_s": 2.437368945117389e-06,
+          "t_s": 0.00018221923099377027,
+          "cruza": true,
+          "factor": 1
+        },
+        {
+          "d_s": 4.874737890234778e-06,
+          "t_s": 0.0003350474356781118,
+          "cruza": true,
+          "factor": 2
+        },
+        {
+          "d_s": 9.749475780469556e-06,
+          "t_s": 0.000659965384656038,
+          "cruza": true,
+          "factor": 4
+        }
+      ],
+      "menor_factor_cruce": 1,
+      "fraccion_aciertos": 0.02125,
+      "consultas_esperadas_ideal": 7.02398211709558,
+      "consultas_esperadas_grover": 329.4117647058823,
+      "t_esperado_grover_s": 0.007823623529411376,
+      "d_umbral_aciertos_peor_s": 0.0004899842735801263,
+      "d_umbral_aciertos_promedio_s": null
+    }
+  ]
+}

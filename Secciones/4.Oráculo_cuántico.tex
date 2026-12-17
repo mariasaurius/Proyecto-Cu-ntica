@@ -58,11 +58,13 @@ solo cuando $x = w$, y la $X$ multicontrolada voltea el qubit de respuesta
 solo en ese caso. Al final se aplican otra vez las mismas $X$, que
 devuelven los qubits de la bóveda a su valor original. El resultado es
 $\ket{x}\ket{b \oplus 1}$ si $x = w$ y $\ket{x}\ket{b}$ si $x \neq w$, que
-es lo que pide~\eqref{eq:uf}. La Figura~\ref{fig:uf} muestra el circuito
+es lo que pide~\eqref{eq:uf},
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$. La
+Figura~\ref{fig:uf} muestra el circuito
 para $n = 3$ y $w = 101$, donde el único bit de $w$ que vale $0$ es
 $w_1$.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[x=1cm, y=0.85cm,
     compuerta/.style={draw=grisOscuroUN, fill=white, minimum size=6.5mm,
@@ -106,7 +108,9 @@ En cambio, con $x = 111$ la primera $X$ cambia $q_1$ de $1$ a $0$, la $X$
 multicontrolada no actúa y $U_f\ket{111}\ket{0} = \ket{111}\ket{0}$. En el
 código, la función \texttt{construir\_oraculo(n, w)} arma este circuito y
 lo devuelve como una sola puerta con la etiqueta \texttt{U\_f}, y se
-verificó que cumple~\eqref{eq:uf} para todas las $w$, todas las $x$ y los
+verificó que cumple~\eqref{eq:uf},
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$, para todas
+las $w$, todas las $x$ y los
 dos valores de $b$ con $n = 3$. Hay que tener en cuenta que Qiskit escribe
 las etiquetas de los estados de $q_n$ a $q_0$, de modo que
 $\ket{x}\ket{b}$ corresponde a la etiqueta $b\,x_{n-1} \cdots x_1 x_0$.
@@ -142,7 +146,9 @@ signo:
 \]
 Para ver qué hace $U_f$ en este caso, se escribe
 $\ket{x}\ket{-} = \frac{1}{\sqrt{2}} \bigl( \ket{x}\ket{0} - \ket{x}\ket{1} \bigr)$
-y se aplica~\eqref{eq:uf} a cada término. Si $x \neq w$, entonces
+y se aplica~\eqref{eq:uf},
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$, a cada
+término. Si $x \neq w$, entonces
 $f(x) = 0$ y ningún término cambia, así que
 $U_f\ket{x}\ket{-} = \ket{x}\ket{-}$. Si $x = w$, entonces $f(x) = 1$ y los
 dos términos intercambian su qubit de respuesta:
@@ -168,9 +174,11 @@ se cumple
 \]
 De esta manera, el oráculo de fase se obtiene con una sola aplicación de
 la puerta $U_f$, es decir, con una sola consulta. Además, la
-fórmula~\eqref{eq:fase} solo usa la acción de $U_f$ sobre la base, de modo
-que vale para cualquier puerta que cumpla~\eqref{eq:uf}, sin importar cómo
-esté construida por dentro. Por eso el algoritmo puede usar la puerta como
+fórmula~\eqref{eq:fase},
+$U_f\ket{x}\ket{-} = (-1)^{f(x)}\ket{x}\ket{-}$, solo usa la acción de
+$U_f$ sobre la base, de modo que vale para cualquier puerta que cumpla
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$, sin importar
+cómo esté construida por dentro. Por eso el algoritmo puede usar la puerta como
 una caja negra, sin conocer $w$.
 
 En cuanto al costo, la $X$ multicontrolada no es una compuerta que los

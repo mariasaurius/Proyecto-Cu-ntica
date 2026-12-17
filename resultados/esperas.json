@@ -1,0 +1,156 @@
+{
+  "dispositivo": "fake_kingston",
+  "semilla": 2026,
+  "tamanos": [
+    {
+      "n": 2,
+      "bits": "01",
+      "disparos": 4000,
+      "cz": 7,
+      "fraccion_en_espera": 0.34692144373673034,
+      "sin_esperas": {
+        "aciertos": 3904,
+        "fraccion": 0.976,
+        "ic95": [
+          0.9712569619862371,
+          0.9807430380137628
+        ],
+        "contraria": 9
+      },
+      "con_esperas": {
+        "aciertos": 3860,
+        "fraccion": 0.965,
+        "ic95": [
+          0.9593046062471502,
+          0.9706953937528497
+        ],
+        "contraria": 13
+      },
+      "dispositivo": {
+        "aciertos": 3737,
+        "fraccion": 0.93425,
+        "contraria": 50
+      }
+    },
+    {
+      "n": 3,
+      "bits": "101",
+      "disparos": 4000,
+      "cz": 54,
+      "fraccion_en_espera": 0.4786305147058823,
+      "sin_esperas": {
+        "aciertos": 3359,
+        "fraccion": 0.83975,
+        "ic95": [
+          0.8283815802340431,
+          0.8511184197659569
+        ],
+        "contraria": 65
+      },
+      "con_esperas": {
+        "aciertos": 3169,
+        "fraccion": 0.79225,
+        "ic95": [
+          0.779677324231692,
+          0.804822675768308
+        ],
+        "contraria": 93
+      },
+      "dispositivo": {
+        "aciertos": 2447,
+        "fraccion": 0.61175,
+        "contraria": 188
+      }
+    },
+    {
+      "n": 4,
+      "bits": "0101",
+      "disparos": 4000,
+      "cz": 252,
+      "fraccion_en_espera": 0.5740546508418424,
+      "sin_esperas": {
+        "aciertos": 2421,
+        "fraccion": 0.60525,
+        "ic95": [
+          0.5901020262419359,
+          0.620397973758064
+        ],
+        "contraria": 78
+      },
+      "con_esperas": {
+        "aciertos": 1715,
+        "fraccion": 0.42875,
+        "ic95": [
+          0.41341297064699295,
+          0.4440870293530071
+        ],
+        "contraria": 108
+      },
+      "dispositivo": {
+        "aciertos": 692,
+        "fraccion": 0.173,
+        "contraria": 214
+      }
+    },
+    {
+      "n": 5,
+      "bits": "10101",
+      "disparos": 4000,
+      "cz": 733,
+      "fraccion_en_espera": 0.6062674040083049,
+      "sin_esperas": {
+        "aciertos": 1042,
+        "fraccion": 0.2605,
+        "ic95": [
+          0.24689811719282953,
+          0.2741018828071705
+        ],
+        "contraria": 101
+      },
+      "con_esperas": {
+        "aciertos": 553,
+        "fraccion": 0.13825,
+        "ic95": [
+          0.1275533129065584,
+          0.1489466870934416
+        ],
+        "contraria": 153
+      },
+      "dispositivo": {
+        "aciertos": 226,
+        "fraccion": 0.0565,
+        "contraria": 204
+      }
+    },
+    {
+      "n": 6,
+      "bits": "010101",
+      "disparos": 4000,
+      "cz": 2090,
+      "fraccion_en_espera": 0.6221694291481794,
+      "sin_esperas": {
+        "aciertos": 143,
+        "fraccion": 0.03575,
+        "ic95": [
+          0.02999614487712803,
+          0.04150385512287197
+        ],
+        "contraria": 78
+      },
+      "con_esperas": {
+        "aciertos": 54,
+        "fraccion": 0.0135,
+        "ic95": [
+          0.009923637728081787,
+          0.01707636227191821
+        ],
+        "contraria": 95
+      },
+      "dispositivo": {
+        "aciertos": 85,
+        "fraccion": 0.02125,
+        "contraria": 112
+      }
+    }
+  ]
+}

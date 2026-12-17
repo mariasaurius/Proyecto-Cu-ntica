@@ -1,14 +1,17 @@
 """Proyecto -- Vision y la Gema: algoritmo de Grover.
 
-El qubit de respuesta
-se prepara en |->, de modo que U_f|x>|-> = (-1)^f(x) |x>|->: la consulta actúa
-como el oráculo de fase O_f de la Sección 2. La diferencia con Bernstein-Vazirani
-es que aquí una consulta no basta: hay que alternar O_f con el difusor D unas
-(pi/4) sqrt(N) veces, y el éxito es muy probable pero no seguro.
+El circuito usa la puerta U_f como un bloque, sin mirar cómo está construida. El qubit
+de respuesta se prepara en |->, de modo que U_f|x>|-> = (-1)^f(x) |x>|->: cada consulta
+actúa como el oráculo de fase O_f. Una consulta no basta: hay que alternar O_f con el
+difusor D unas (pi/4) sqrt(N) veces, y el éxito es muy probable pero no seguro.
+
+Uso:
+    python grover.py      # Grover con n = 3 y dibujo del circuito (necesita matplotlib)
 """
 
 import math
 from qiskit import QuantumCircuit, transpile
+from qiskit.quantum_info import Statevector
 from qiskit_aer import AerSimulator
 
 
@@ -61,26 +64,43 @@ def consultas_cuanticas(qc):
     return sum(1 for inst in qc.data if getattr(inst.operation, "label", None) == "U_f")
 
 
-def buscar(oraculo, disparos=1):
+def distribucion_ideal(oraculo, k=None):
+    """Probabilidad exacta, sin ruido, de medir cada bóveda al final del circuito.
+
+    Devuelve un diccionario {cadena de n bits: probabilidad}, con las cadenas
+    escritas como las reporta Qiskit (de q_{n-1} a q_0).
+    """
+    n = oraculo.num_qubits - 1
+    qc = circuito_grover(oraculo, k)
+    qc.remove_final_measurements()         # el vector de estado se calcula antes de medir
+    probabilidades = Statevector(qc).probabilities(range(n))   # suma sobre el qubit de respuesta
+    return {format(x, f"0{n}b"): float(p) for x, p in enumerate(probabilidades)}
+
+
+def buscar(oraculo, disparos=1, semilla=None):
     """Ejecuta Grover en el simulador ideal y devuelve (bóveda medida, conteos).
 
     Con disparos = 1 es un solo intento; la bóveda devuelta es la más frecuente.
+    Con una semilla, los conteos son los mismos en cada ejecución.
     """
     n = oraculo.num_qubits - 1
     qc = circuito_grover(oraculo)
     simulador = AerSimulator()
-    conteos = simulador.run(transpile(qc, simulador), shots=disparos).result().get_counts()
+    opciones = {} if semilla is None else {"seed_simulator": semilla}
+    conteos = simulador.run(transpile(qc, simulador), shots=disparos, **opciones).result().get_counts()
     mas_frecuente = max(conteos, key=conteos.get)
     return int(mas_frecuente, 2), conteos
 
 
 if __name__ == "__main__":
+    from pathlib import Path
     from oraculo import construir_oraculo
 
     n, w = 3, 5
     qc = circuito_grover(construir_oraculo(n, w))
-    qc.draw("mpl", filename="../resultados/circuito_grover_n3.png")   # antes de transpilar: U_f y D como bloques
+    figura = Path(__file__).resolve().parent.parent / "resultados" / "circuito_grover_n3.png"
+    qc.draw("mpl", filename=str(figura))   # antes de transpilar: U_f y D como bloques
     print(f"n = {n}, w = {w}: consultas por intento = {consultas_cuanticas(qc)}, "
           f"probabilidad teórica = {probabilidad_teorica(n, iteraciones_optimas(n)):.4f}")
-    bóveda, conteos = buscar(construir_oraculo(n, w), disparos=1000)
+    bóveda, conteos = buscar(construir_oraculo(n, w), disparos=1000, semilla=2026)
     print(f"bóveda más frecuente: {bóveda}, aciertos: {conteos.get(format(w, f'0{n}b'), 0)}/1000")

@@ -1,20 +1,148 @@
-% ====================================================================
-%  7. Implementación y prueba reproducible
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  - Un cuadro con las funciones, el archivo y el argumento matemático en
-%    que se apoyan:
-%      f(w, x), crear_sensor    -> codigo/sensor.py      (Sección 2)
-%      buscar_clasico           -> codigo/clasico.py     (Sección 3)
-%      construir_oraculo        -> codigo/oraculo.py     (Sección 4)
-%      difusor, circuito_grover,
-%      buscar                   -> codigo/grover.py      (Sección 5)
-%  - Prueba reproducible: codigo/comparacion.py usa la misma w para las dos
-%    estrategias (semilla fija 2026), comprueba que ambas la encuentran y
-%    cuenta consultas (clásico: llamadas a consultar; Grover: bloques U_f
-%    del circuito). Copiar la salida y comentarla.
-%  - Versiones de las librerías (requirements.txt) y enlace al repositorio.
-%  Incluir solo fragmentos cortos de código; el resto va en el repositorio.
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
-% ====================================================================
+\subsection*{Organización del código}
 
-\textit{[Por redactar]}
+Todo el código está en la carpeta \texttt{codigo} del repositorio público
+del proyecto:
+\begin{center}
+\url{https://github.com/mariasaurius/Proyecto-Cu-ntica}
+\end{center}
+Los resultados de este informe se obtuvieron con Python~3.14 y con las
+versiones 2.6.3 de Qiskit, 0.18.4 de Qiskit Aer y 0.52.1 de
+\texttt{qiskit-ibm-runtime}, que son las que están anotadas en el archivo
+\texttt{requirements.txt}. Cada construcción de las secciones anteriores
+corresponde a una función del código, como resume el
+Cuadro~\ref{tab:funciones}.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{4.9cm}Xc}
+\toprule
+Archivo & Funciones & Qué implementa & Sección \\
+\midrule
+\texttt{sensor.py} & \texttt{f}, \texttt{crear\_sensor}
+  & La función de búsqueda y el sensor clásico, que cuenta cada consulta
+  & \ref{sec:problema} \\
+\texttt{clasico.py} & \texttt{buscar\_clasico}
+  & La búsqueda exhaustiva, con $N - 1$ consultas como máximo
+  & \ref{sec:clasico} \\
+\texttt{oraculo.py} & \texttt{construir\_oraculo}
+  & La puerta $U_f$, con compuertas $X$ y una $X$ multicontrolada
+  & \ref{sec:oraculo} \\
+\texttt{grover.py} & \texttt{difusor}, \texttt{circuito\_grover}, \texttt{buscar}
+  & El difusor $D$, el circuito completo y su ejecución en el simulador ideal
+  & \ref{sec:grover} \\
+\texttt{grover.py} & \texttt{probabilidad\_teorica}, \texttt{distribucion\_ideal}
+  & La probabilidad $\sin^2((2k+1)\theta)$ y la distribución exacta de los
+    resultados del circuito
+  & \ref{sec:ventaja} \\
+\texttt{iteraciones.py} & programa completo
+  & La probabilidad de éxito en función del número de iteraciones
+  & \ref{sec:ventaja} \\
+\texttt{comparacion.py} & \texttt{comparar}
+  & La prueba reproducible de esta sección
+  & \ref{sec:implementacion} \\
+\texttt{hardware.py} & programa completo
+  & El ensayo con ruido simulado y el experimento en hardware
+  & \ref{sec:hardware} \\
+\texttt{esperas.py} & programa completo
+  & El ensayo con ruido simulado que incluye las esperas de los qubits
+  & \ref{sec:hardware} \\
+\texttt{tiempos.py} & programa completo
+  & Los tiempos de la búsqueda clásica y la latencia por consulta
+  & \ref{sec:comparacion} \\
+\texttt{contraste.py} & programa completo
+  & El contraste con el circuito de Bernstein--Vazirani, con ruido
+    simulado y en hardware
+  & \ref{sec:limitaciones} \\
+\bottomrule
+\end{tabularx}
+\caption{Archivos del código, funciones principales y sección del informe
+en la que se explica lo que implementan.}
+\label{tab:funciones}
+\end{table}
+
+En las dos implementaciones se respeta que el algoritmo no conoce $w$. La
+función \texttt{crear\_sensor(n, w)} guarda $w$ y devuelve la función
+\texttt{consultar(x)}, que responde $f(x)$ y aumenta un contador en cada
+llamada, junto con ese contador. La búsqueda clásica recibe solo la función
+\texttt{consultar}, de modo que no tiene otro acceso a $w$ y su número de
+consultas es el valor final del contador. En el caso
+cuántico, \texttt{construir\_oraculo(n, w)} devuelve la puerta $U_f$ ya
+armada, y \texttt{circuito\_grover} la usa como una caja negra: solo lee de
+ella el número de qubits y la agrega al circuito como un bloque, una vez
+por iteración.
+
+\begin{lstlisting}[style=Python, numbers=none]
+for _ in range(k):
+    qc.append(oraculo, range(n + 1))   # una consulta, como un solo bloque U_f
+    qc.append(difusor(n), range(n))
+\end{lstlisting}
+
+\noindent Por eso el número de consultas cuánticas de un intento se obtiene
+contando los bloques \texttt{U\_f} del circuito, que es lo que hace la
+función \texttt{consultas\_cuanticas}.
+
+Antes de comparar los dos algoritmos se comprobó cada pieza por separado.
+El programa \texttt{oraculo.py} verifica que la puerta construida
+cumple~\eqref{eq:uf},
+$U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$, para las $8$ bóvedas
+$w$, las $8$ entradas $x$ y los dos valores de $b$ con $n = 3$. El programa
+\texttt{clasico.py} ejecuta la búsqueda clásica con la gema en cada una de
+las $N$ bóvedas, para $n = 1$ hasta $8$, y confirma que siempre la
+encuentra y que nunca usa más de $N - 1$ consultas. Por último,
+\texttt{iteraciones.py} calcula con el vector de estado del circuito la
+probabilidad exacta de medir $w$ después de $k$ iteraciones, para $n = 2$
+hasta $6$, y comprueba que coincide con la
+fórmula~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, con una
+diferencia menor que $10^{-9}$ en todos los casos.
+
+\subsection*{Prueba reproducible}
+
+El programa \texttt{comparacion.py} enfrenta los dos algoritmos al mismo
+problema. Para cada $n$ entre $2$ y $6$ escoge una bóveda $w$ con un
+generador de números aleatorios de semilla fija ($2026$), de manera que la
+prueba da lo mismo cada vez que se ejecuta. Con esa $w$ crea el sensor
+clásico y ejecuta la búsqueda exhaustiva, y con la misma $w$ construye la
+puerta $U_f$ y ejecuta el circuito de Grover $1000$ veces en el simulador
+ideal de Qiskit Aer, también con semilla fija. Cada una de esas
+ejecuciones, o \emph{disparos}, es un intento completo de búsqueda con $k$
+consultas. La salida del programa es la siguiente.
+
+\begin{lstlisting}[style=Routput, basicstyle=\fontsize{9}{12}\ttfamily\selectfont]
+n = 2, N = 4, w = 0
+  clásico: encontró 0 (correcto: True), consultas: 1
+  Grover : 1000/1000 intentos correctos (teórico 1.000), consultas por intento: 1
+n = 3, N = 8, w = 5
+  clásico: encontró 5 (correcto: True), consultas: 6
+  Grover : 938/1000 intentos correctos (teórico 0.945), consultas por intento: 2
+n = 4, N = 16, w = 3
+  clásico: encontró 3 (correcto: True), consultas: 4
+  Grover : 964/1000 intentos correctos (teórico 0.961), consultas por intento: 3
+n = 5, N = 32, w = 14
+  clásico: encontró 14 (correcto: True), consultas: 15
+  Grover : 1000/1000 intentos correctos (teórico 0.999), consultas por intento: 4
+n = 6, N = 64, w = 53
+  clásico: encontró 53 (correcto: True), consultas: 54
+  Grover : 996/1000 intentos correctos (teórico 0.997), consultas por intento: 6
+\end{lstlisting}
+
+Los dos algoritmos encuentran la gema en los cinco casos. La búsqueda
+clásica revisa las bóvedas en orden, así que cuando la gema está en la
+bóveda $w$ hace $w + 1$ consultas, hasta el máximo de $N - 1$; por eso su
+costo cambia de un caso a otro y fue de $1$, $6$, $4$, $15$ y $54$
+consultas. El algoritmo de Grover hace siempre las mismas $k$ consultas por
+intento, sin importar dónde esté la gema, y ese número es menor que el
+peor caso clásico en todos los tamaños: $6$ consultas frente a $63$ para
+$n = 6$.
+
+A cambio, el algoritmo de Grover no acierta en todos los intentos. La
+fracción de intentos correctos coincide con la probabilidad teórica dentro
+de lo que se espera por azar al repetir un experimento $1000$ veces. Por
+ejemplo, para $n = 3$ el número de aciertos sigue una distribución binomial
+con $1000$ ensayos y probabilidad $0{,}945$, cuya media es $945$ y cuya
+desviación estándar es $\sqrt{1000 \cdot 0{,}945 \cdot 0{,}055} \approx 7$,
+y se obtuvieron $938$ aciertos, a una desviación estándar de la media. Lo
+mismo ocurre en los demás tamaños. En el simulador ideal, entonces, el
+circuito se comporta como predice la teoría de la
+Sección~\ref{sec:ventaja}; lo que cambia cuando el circuito se ejecuta en
+un computador cuántico real es el tema de la sección siguiente.

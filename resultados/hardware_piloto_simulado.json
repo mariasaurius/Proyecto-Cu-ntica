@@ -1,0 +1,108 @@
+{
+  "dispositivo": "fake_kingston",
+  "ronda": "piloto",
+  "trabajo": null,
+  "estado": "terminado",
+  "criterio": 0.5,
+  "semilla": 2026,
+  "retardo_entre_disparos_s": 0.00025,
+  "calibracion_medianas": {
+    "error_cz": 0.0018277333407478724,
+    "error_sx": 0.00023619655980713472,
+    "error_measure": 0.009521484375,
+    "t1_s": 0.00028282079879847613,
+    "t2_s": 0.00014422948834636002
+  },
+  "uso_qpu_estimado_s": 0.511844,
+  "tamanos": [
+    {
+      "n": 2,
+      "w": 1,
+      "bits": "01",
+      "k": 1,
+      "disparos": 1000,
+      "puertas": {
+        "rz": 22,
+        "sx": 19,
+        "cz": 7,
+        "barrier": 2,
+        "measure": 2,
+        "x": 1
+      },
+      "cz": 7,
+      "profundidad": 34,
+      "duracion_por_disparo_s": 3.14e-06,
+      "qubits_fisicos": [
+        21,
+        20,
+        22
+      ],
+      "p_teorica": 1.0,
+      "p_sin_error": 0.9770463421789082,
+      "p_estimada": 0.9827847566341812,
+      "aciertos_ideal": 1000,
+      "aciertos": 978,
+      "fraccion": 0.978,
+      "ic95": [
+        0.9689084728675541,
+        0.9870915271324459
+      ],
+      "azar": 0.25,
+      "fidelidad_hellinger": 0.9780000000000001,
+      "cumple_criterio": true,
+      "conteos": {
+        "01": 978,
+        "00": 11,
+        "11": 8,
+        "10": 3
+      }
+    },
+    {
+      "n": 3,
+      "w": 5,
+      "bits": "101",
+      "k": 2,
+      "disparos": 1000,
+      "puertas": {
+        "sx": 117,
+        "rz": 102,
+        "cz": 54,
+        "x": 7,
+        "barrier": 3,
+        "measure": 3
+      },
+      "cz": 54,
+      "profundidad": 208,
+      "duracion_por_disparo_s": 8.703999999999995e-06,
+      "qubits_fisicos": [
+        3,
+        2,
+        4,
+        16
+      ],
+      "p_teorica": 0.9453125000000001,
+      "p_sin_error": 0.8898713561164014,
+      "p_estimada": 0.8549725968142357,
+      "aciertos_ideal": 938,
+      "aciertos": 835,
+      "fraccion": 0.835,
+      "ic95": [
+        0.8119939912196834,
+        0.8580060087803165
+      ],
+      "azar": 0.125,
+      "fidelidad_hellinger": 0.9658265890528447,
+      "cumple_criterio": true,
+      "conteos": {
+        "101": 835,
+        "100": 25,
+        "001": 34,
+        "111": 25,
+        "110": 21,
+        "011": 14,
+        "000": 22,
+        "010": 24
+      }
+    }
+  ]
+}

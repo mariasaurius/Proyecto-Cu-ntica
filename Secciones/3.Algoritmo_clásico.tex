@@ -58,12 +58,28 @@ para esa $w$.
 
 La búsqueda exhaustiva hace exactamente $N - 1$ consultas en el peor caso,
 así que es la mejor estrategia posible entre las que garantizan encontrar
-la gema. Usar el azar tampoco cambia el orden de magnitud. Si las bóvedas
-se revisan en un orden aleatorio, la gema queda en cualquier posición del
-orden con probabilidad $1/N$, y el promedio de consultas es el
-de~\eqref{eq:promedio}, $\frac{(N-1)(N+2)}{2N} \approx N/2$, sin importar
-dónde esté la gema; lo que se gana es que ya no hay una $w$ que sea siempre
-el peor caso. En resumen, un algoritmo clásico necesita un número de
-consultas proporcional a $N = 2^n$, tanto en el peor caso como en promedio.
+la gema.
+
+Permitir que la estrategia falle algunas veces, como le ocurre al algoritmo
+de Grover, tampoco cambia el orden de magnitud. Si la gema está en una
+bóveda elegida al azar, cada una con probabilidad $1/N$, y una estrategia
+determinista hace como máximo $q$ consultas, entonces mientras el sensor
+responde $0$ la estrategia consulta siempre las mismas bóvedas, y la gema
+está entre ellas con probabilidad $q/N$ como máximo. Si todas las
+respuestas son $0$, la estrategia anuncia siempre la misma bóveda, que es
+la correcta con probabilidad $1/N$ como máximo. La probabilidad de acertar
+es entonces a lo sumo $\frac{q+1}{N}$. Lo mismo vale para una estrategia
+que use el azar, porque equivale a escoger al azar una estrategia
+determinista. Por lo tanto, para acertar con probabilidad $p$ sin importar
+dónde esté la gema hacen falta al menos $pN - 1$ consultas: con $N = 64$,
+por ejemplo, acertar el $95\%$ de las veces exige al menos $60$ consultas.
+
+El azar sirve para otra cosa. Si las bóvedas se revisan en un orden
+aleatorio, la gema queda en cualquier posición del orden con probabilidad
+$1/N$, y el promedio de consultas es el de~\eqref{eq:promedio},
+$\frac{(N-1)(N+2)}{2N} \approx N/2$, sin importar dónde esté la gema; lo
+que se gana es que ya no hay una $w$ que sea siempre el peor caso. En
+resumen, un algoritmo clásico necesita un número de consultas proporcional
+a $N = 2^n$, tanto en el peor caso como en promedio.
 Este es el costo con el que se compara el algoritmo de Grover en las
 secciones siguientes.

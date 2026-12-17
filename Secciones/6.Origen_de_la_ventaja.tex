@@ -1,19 +1,321 @@
-% ====================================================================
-%  6. Origen de la ventaja
-%  Qué debe ir aquí (borrar estos comentarios al redactar):
-%  ES LA SECCIÓN MÁS IMPORTANTE. Apoyo: video de 3Blue1Brown (parte geométrica).
-%  - Escribir |s> como combinación de |w> y de |s'> (superposición de las
-%    bóvedas distintas de w). Mostrar que O_f y D dejan el estado en el plano
-%    generado por |w> y |s'>.
-%  - Mostrar que O_f y D son reflexiones y que su composición es un giro de
-%    ángulo 2*theta, con sin(theta) = 1/sqrt(N).
-%  - Deducir la probabilidad de éxito sin^2((2k+1) theta) y de ahí el valor
-%    de k. Explicar por qué pasarse de iteraciones empeora el resultado
-%    (gráfica del notebook).
-%  - Mencionar que sqrt(N) es óptimo: ningún algoritmo cuántico lo hace con
-%    menos consultas (Bennett, Bernstein, Brassard y Vazirani, 1997).
-%  - Aclarar que la ventaja no viene de "probar todas las bóvedas a la vez".
-%  Estilo: voz impersonal, prosa continua, sin "Paso 1/Paso 2".
-% ====================================================================
+En la Sección~\ref{sec:grover} se vio qué le hace una iteración de Grover a
+las amplitudes, pero no cuántas iteraciones hacen falta ni por qué ese
+número es mucho menor que el de consultas clásicas. Las dos cosas se
+entienden al mirar el algoritmo de forma geométrica: aunque el espacio de
+estados tiene dimensión $N$, el estado nunca sale de un plano, y en ese
+plano cada iteración es un giro.
 
-\textit{[Por redactar]}
+\subsection*{El plano de la búsqueda}
+
+Sea $\ket{r}$ la superposición uniforme de las $N - 1$ bóvedas vacías,
+\[
+  \ket{r} = \frac{1}{\sqrt{N-1}} \sum_{x \neq w} \ket{x}.
+\]
+Este estado tiene norma $1$ y es ortogonal a $\ket{w}$, porque $\ket{w}$ no
+aparece en la suma. Al separar en la superposición
+uniforme~\eqref{eq:s}, $\ket{s} = \frac{1}{\sqrt{N}}\sum_x \ket{x}$, el
+término de $w$ de todos los demás, se obtiene
+\[
+  \ket{s}
+  = \frac{1}{\sqrt{N}}\ket{w} + \frac{1}{\sqrt{N}} \sum_{x \neq w} \ket{x}
+  = \frac{1}{\sqrt{N}}\ket{w} + \sqrt{\frac{N-1}{N}}\,\ket{r}.
+\]
+Los dos coeficientes son positivos y la suma de sus cuadrados es
+$\frac{1}{N} + \frac{N-1}{N} = 1$, así que son el seno y el coseno de un
+mismo ángulo. Se define $\theta$ como el ángulo entre $0$ y $\pi/2$ que
+cumple
+\begin{equation}\label{eq:theta}
+  \sin\theta = \frac{1}{\sqrt{N}},
+  \qquad
+  \cos\theta = \sqrt{\frac{N-1}{N}},
+\end{equation}
+de modo que $\ket{s} = \sin\theta\,\ket{w} + \cos\theta\,\ket{r}$. Por
+ejemplo, $\theta = 30^\circ$ para $N = 4$ y
+$\theta \approx 20{,}7^\circ$ para $N = 8$.
+
+En general, para un ángulo $\varphi$ cualquiera se denota
+\begin{equation}\label{eq:v}
+  \ket{v_\varphi} = \sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}.
+\end{equation}
+Los estados~\eqref{eq:v},
+$\ket{v_\varphi} = \sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}$, son los
+vectores de norma $1$ del plano generado por $\ket{w}$ y $\ket{r}$ que
+tienen coeficientes reales, y $\varphi$ es el ángulo que forman con
+$\ket{r}$. En particular, $\ket{v_0} = \ket{r}$,
+$\ket{v_{\pi/2}} = \ket{w}$ y $\ket{v_\theta} = \ket{s}$. Como la amplitud
+de $\ket{w}$ en $\ket{v_\varphi}$ es $\sin\varphi$, la probabilidad de
+medir $w$ es $\sin^2\varphi$. El algoritmo empieza en el ángulo $\theta$,
+que es pequeño cuando $N$ es grande, y el objetivo es llevar el estado lo
+más cerca posible del ángulo $\pi/2$, es decir, de $\ket{w}$.
+
+\subsection*{Cada iteración es un giro}
+
+El oráculo de fase deja igual a $\ket{r}$, porque en $\ket{r}$ solo
+aparecen bóvedas distintas de $w$, y le cambia el signo a $\ket{w}$. Usando
+que $\sin(-\varphi) = -\sin\varphi$ y $\cos(-\varphi) = \cos\varphi$,
+\[
+  O_f\ket{v_\varphi}
+  = -\sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}
+  = \ket{v_{-\varphi}}.
+\]
+El oráculo cambia el ángulo $\varphi$ por $-\varphi$, es decir, refleja el
+estado respecto al eje de $\ket{r}$.
+
+Para el difusor $D = 2\ketbra{s}{s} - I$ se tiene
+$D\ket{s} = 2\ket{s}\braket{s}{s} - \ket{s} = \ket{s}$. Sea
+$\ket{s^\perp} = \cos\theta\,\ket{w} - \sin\theta\,\ket{r}$, que es el
+estado del plano perpendicular a $\ket{s}$, ya que
+$\braket{s}{s^\perp} = \sin\theta\cos\theta - \cos\theta\sin\theta = 0$.
+Entonces $D\ket{s^\perp} = 2\ket{s}\braket{s}{s^\perp} - \ket{s^\perp} = -\ket{s^\perp}$.
+El difusor deja igual a $\ket{s}$ y le cambia el signo a la dirección
+perpendicular, así que es la reflexión respecto a la recta de $\ket{s}$.
+Para ver su efecto sobre el ángulo, se escribe $\varphi = \theta + \alpha$,
+donde $\alpha$ es el ángulo medido desde $\ket{s}$. Por las fórmulas del
+seno y del coseno de una suma,
+\[
+  \cos\alpha\,\ket{s} + \sin\alpha\,\ket{s^\perp}
+  = \sin(\theta + \alpha)\,\ket{w} + \cos(\theta + \alpha)\,\ket{r}
+  = \ket{v_{\theta + \alpha}},
+\]
+y al aplicar $D$ el segundo término cambia de signo:
+\[
+  D\ket{v_{\theta + \alpha}}
+  = \cos\alpha\,\ket{s} - \sin\alpha\,\ket{s^\perp}
+  = \ket{v_{\theta - \alpha}}.
+\]
+El difusor cambia $\alpha$ por $-\alpha$, lo que en términos de
+$\varphi = \theta + \alpha$ significa pasar del ángulo $\varphi$ al ángulo
+$\theta - \alpha = 2\theta - \varphi$.
+
+Al juntar las dos reflexiones, el oráculo lleva el ángulo $\varphi$ a
+$-\varphi$ y el difusor lleva $-\varphi$ a $2\theta - (-\varphi)$, de modo
+que
+\begin{equation}\label{eq:giro}
+  D\,O_f \ket{v_\varphi} = \ket{v_{\varphi + 2\theta}}.
+\end{equation}
+La ecuación~\eqref{eq:giro},
+$D\,O_f\ket{v_\varphi} = \ket{v_{\varphi + 2\theta}}$, dice que cada
+iteración de Grover gira el estado un ángulo $2\theta$ hacia $\ket{w}$, sin
+sacarlo del plano. La Figura~\ref{fig:geometria} muestra las dos
+reflexiones y el giro que resulta.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=latex]
+  \def\R{3}
+  \def\t{20.705}
+  % ---------- una iteración: dos reflexiones ----------
+  \begin{scope}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (3.9,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-1.5) -- (0,3.6) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (-28:\R) arc (-28:100:\R);
+    \draw[dotted, thick, verdeOscuroUN] (0,0) -- (\t:4.1);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\t:\R);
+    \node[font=\small, text=verdeOscuroUN, anchor=west] at (\t:4.15) {$\ket{s}$};
+    \draw[->, thick, dashed, grisOscuroUN] (0,0) -- (-\t:\R)
+         node[right, font=\small] {$O_f\ket{s}$};
+    \draw[->, very thick, rojoUN] (0,0) -- (3*\t:\R)
+         node[above right, font=\small] {$D\,O_f\ket{s}$};
+    \draw (1.25,0) arc (0:\t:1.25);
+    \node[font=\small] at (\t/2:1.5) {$\theta$};
+    \draw (1.25,0) arc (0:-\t:1.25);
+    \node[font=\small] at (-\t/2:1.5) {$\theta$};
+    \draw (\t:1.8) arc (\t:3*\t:1.8);
+    \node[font=\small] at (2*\t:2.1) {$2\theta$};
+  \end{scope}
+  % ---------- iteraciones sucesivas ----------
+  \begin{scope}[xshift=8.6cm]
+    \draw[->, grisOscuroUN] (-1.3,0) -- (3.9,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.4) -- (0,3.6) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\R) arc (0:112:\R);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\t:\R)
+         node[right, font=\small] {$k = 0$};
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (3*\t:\R)
+         node[above right, font=\small] {$k = 1$};
+    \draw[->, very thick, rojoUN] (0,0) -- (5*\t:\R)
+         node[above left, font=\small] {$k = 2$};
+    \draw (1.25,0) arc (0:\t:1.25);
+    \node[font=\small] at (\t/2:1.5) {$\theta$};
+    \draw (\t:1.6) arc (\t:3*\t:1.6);
+    \node[font=\small] at (2*\t:1.9) {$2\theta$};
+    \draw (3*\t:1.95) arc (3*\t:5*\t:1.95);
+    \node[font=\small] at (4*\t:2.25) {$2\theta$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometría del algoritmo de Grover para $N = 8$, donde
+$\theta \approx 20{,}7^\circ$. Izquierda: una iteración son dos
+reflexiones; el oráculo refleja $\ket{s}$ respecto al eje de $\ket{r}$ y el
+difusor refleja el resultado respecto a la recta de $\ket{s}$ (punteada).
+Derecha: cada iteración gira el estado $2\theta$, y después de dos
+iteraciones el ángulo es $5\theta \approx 103{,}5^\circ$, cerca de
+$\ket{w}$.}
+\label{fig:geometria}
+\end{figure}
+
+Como el estado inicial es $\ket{s} = \ket{v_\theta}$ y cada iteración suma
+$2\theta$ al ángulo, después de $k$ iteraciones el ángulo es
+$\theta + 2k\theta = (2k+1)\theta$. Esto da el resultado principal de la
+sección.
+
+\begin{teorema}[Probabilidad de éxito del algoritmo de Grover]
+Sea $\theta$ el ángulo entre $0$ y $\pi/2$ con $\sin\theta = 1/\sqrt{N}$.
+Después de $k$ iteraciones de Grover, el estado de los qubits de la bóveda
+es
+\[
+  (D\,O_f)^k \ket{s}
+  = \sin\bigl((2k+1)\theta\bigr)\ket{w} + \cos\bigl((2k+1)\theta\bigr)\ket{r},
+\]
+y la probabilidad de medir $w$ es
+\begin{equation}\label{eq:probabilidad}
+  P_k = \sin^2\bigl((2k+1)\theta\bigr).
+\end{equation}
+\end{teorema}
+
+La fórmula~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, reproduce
+los valores de la Sección~\ref{sec:grover}. Para $n = 2$ se tiene
+$\theta = 30^\circ$, y con $k = 1$ el ángulo es exactamente $90^\circ$, por
+lo que $P_1 = 1$. Para $n = 3$, los ángulos después de una y dos
+iteraciones son $3\theta \approx 62{,}1^\circ$ y
+$5\theta \approx 103{,}5^\circ$, que dan $P_1 \approx 0{,}78$ y
+$P_2 \approx 0{,}945$, los mismos valores que se obtuvieron allí siguiendo
+las amplitudes una por una.
+
+\subsection*{Cuántas iteraciones hacen falta}
+
+La probabilidad~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, vale
+$1$ cuando $(2k+1)\theta = \pi/2$, es decir, cuando
+\[
+  k = \frac{\pi}{4\theta} - \frac{1}{2}.
+\]
+Este número casi nunca es entero, así que se toma el entero más cercano.
+Con esa elección el ángulo final difiere de $\pi/2$ en $\theta$ como
+máximo, y por lo tanto $P_k \geq \cos^2\theta = 1 - \frac{1}{N}$. Cuando
+$N$ es grande, $\theta$ es pequeño y se puede aproximar
+$\theta \approx \sin\theta = 1/\sqrt{N}$, con lo que el número de
+iteraciones es aproximadamente $\frac{\pi}{4}\sqrt{N} - \frac{1}{2}$. Como
+el entero más cercano a $x - \frac{1}{2}$ es $\lfloor x \rfloor$, de ahí
+sale el valor~\eqref{eq:k}, $k = \lfloor \frac{\pi}{4}\sqrt{N} \rfloor$.
+Para los tamaños de este trabajo ($n = 2$ a $6$), este valor coincide con
+el entero más cercano a $\frac{\pi}{4\theta} - \frac{1}{2}$, que vale
+$1{,}00$; $1{,}67$; $2{,}61$; $3{,}92$ y $5{,}77$, de modo que para ellos se
+cumple $P_k \geq 1 - \frac{1}{N}$.
+
+En resumen, el algoritmo de Grover necesita cerca de
+$\frac{\pi}{4}\sqrt{N}$ consultas, mientras que la búsqueda clásica
+necesita cerca de $N/2$ en promedio. En términos del número de qubits, las
+consultas clásicas crecen como $2^n$ y las de Grover como $2^{n/2}$: al
+agregar dos qubits el número de bóvedas se multiplica por cuatro, pero las
+consultas de Grover solo se duplican.
+
+\subsection*{Por qué no conviene hacer más iteraciones}
+
+Cuando el ángulo pasa de $\pi/2$, el estado sigue girando y se aleja de
+$\ket{w}$, de modo que la probabilidad de éxito baja. El panel izquierdo de
+la Figura~\ref{fig:iteraciones} muestra $P_k$ para $N = 16$. El máximo está
+en $k = 3$, con $P_3 \approx 0{,}961$; una iteración de más deja
+$P_4 \approx 0{,}582$, y con $k = 6$, el doble de las necesarias, la
+probabilidad es $0{,}020$, menor que la de adivinar al azar. Esta es una
+diferencia importante con la búsqueda clásica, en la que consultar más
+bóvedas nunca perjudica: en el algoritmo de Grover hay que detenerse en el
+momento correcto, y para saber cuál es hay que conocer $N$ y saber que hay
+exactamente una bóveda con la gema.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.6cm, height=5.6cm,
+    axis lines=left,
+    xmin=-0.5, xmax=11.8, ymin=0, ymax=1.12,
+    xtick={0,2,4,6,8,10},
+    ytick={0,0.25,0.5,0.75,1},
+    xlabel={Iteraciones $k$}, ylabel={Probabilidad de medir $w$},
+    title={$N = 16$},
+    label style={font=\small}, tick label style={font=\small},
+    title style={font=\small},
+  ]
+  \addplot[verdeOscuroUN, thick, domain=0:11, samples=200]
+      {sin(deg((2*x+1)*0.252680))^2};
+  \addplot[only marks, mark=*, mark size=1.8pt, verdeOscuroUN] coordinates {
+      (0,0.0625) (1,0.4727) (2,0.9084) (4,0.5817) (5,0.1255) (6,0.0204)
+      (7,0.3649) (8,0.8361) (9,0.9922) (10,0.6869) (11,0.2064)};
+  \addplot[only marks, mark=*, mark size=2.6pt, rojoUN] coordinates {(3,0.9613)};
+  \node[font=\scriptsize, text=rojoUN, anchor=south] at (axis cs:3,0.985) {$k = 3$};
+  \addplot[dashed, grisOscuroUN, domain=-0.5:11.8, samples=2] {0.0625};
+  \node[font=\scriptsize, text=grisOscuroUN, anchor=south east] at (axis cs:11.8,0.07) {azar};
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.6cm, height=5.6cm,
+    axis lines=left,
+    xmin=-1, xmax=27, ymin=0, ymax=1.12,
+    xtick={0,5,10,15,20,25},
+    ytick={0,0.25,0.5,0.75,1},
+    xlabel={Consultas $k$}, ylabel={Probabilidad de encontrar $w$},
+    title={$N = 1024$},
+    label style={font=\small}, tick label style={font=\small},
+    title style={font=\small},
+  ]
+  \addplot[verdeOscuroUN, thick, domain=0:25, samples=200]
+      {sin(deg((2*x+1)*0.031255))^2};
+  \addplot[rojoUN, thick, dashed, domain=0:25, samples=2] {x/1024};
+  \node[font=\scriptsize, text=verdeOscuroUN, anchor=south east] at (axis cs:17,0.80) {Grover};
+  \node[font=\scriptsize, text=rojoUN, anchor=south] at (axis cs:19,0.04) {clásico: $k/N$};
+\end{axis}
+\end{tikzpicture}
+\caption{Izquierda: probabilidad de medir $w$ en función del número de
+iteraciones para $N = 16$; la curva es $\sin^2((2k+1)\theta)$ y los puntos
+son los valores para $k$ entero. Derecha: probabilidad de haber encontrado
+la gema después de $k$ consultas para $N = 1024$, con el algoritmo de
+Grover y con la búsqueda clásica.}
+\label{fig:iteraciones}
+\end{figure}
+
+\subsection*{De dónde sale la ventaja}
+
+La ventaja no viene de «probar todas las bóvedas a la vez». Como se vio en
+la Sección~\ref{sec:oraculo}, una consulta sobre una superposición deja la
+respuesta de cada bóveda en su propio término, pero al medir se obtiene un
+solo término y la gema aparece con la misma probabilidad $1/N$ de antes. Si
+una consulta bastara para revisarlas todas, el algoritmo terminaría con una
+sola consulta para cualquier $N$; en cambio, el número de consultas crece
+con $N$, como $\frac{\pi}{4}\sqrt{N}$. Que con $N = 4$ baste una consulta se
+debe a que en ese caso el ángulo después de una iteración es exactamente
+$3\theta = 90^\circ$, no a una revisión simultánea de las cuatro bóvedas.
+
+La ventaja viene de que un computador cuántico trabaja con amplitudes y no
+con probabilidades. En la búsqueda clásica, después de consultar $k$
+bóvedas distintas la probabilidad de haber encontrado la gema es $k/N$:
+cada consulta suma $1/N$ a la probabilidad. En el algoritmo de Grover,
+cada iteración suma $2\theta \approx 2/\sqrt{N}$ al ángulo. Mientras el
+ángulo es pequeño, el seno es aproximadamente igual al ángulo, de modo que
+la amplitud de $\ket{w}$ después de $k$ iteraciones es cerca de
+$(2k+1)/\sqrt{N}$ y crece de manera proporcional a $k$. Como la
+probabilidad es el cuadrado de la amplitud, vale aproximadamente
+$(2k+1)^2/N$ y crece como $k^2$. Por eso bastan del orden de $\sqrt{N}$
+iteraciones para que la probabilidad sea cercana a $1$, mientras que
+sumando de a $1/N$ hacen falta del orden de $N$ consultas. El panel derecho
+de la Figura~\ref{fig:iteraciones} compara los dos crecimientos para
+$N = 1024$: con $25$ consultas el algoritmo de Grover llega a una
+probabilidad de $0{,}999$, y la búsqueda clásica apenas a
+$25/1024 \approx 0{,}024$.
+
+Que las amplitudes se puedan sumar de esta forma depende de dos
+propiedades que las probabilidades no tienen. La primera es que una
+amplitud puede ser negativa, y eso es lo que usa el oráculo para marcar la
+bóveda $w$ sin que la marca se note al medir. La segunda es la
+interferencia: al reflejar respecto al promedio, el difusor hace que las
+amplitudes de las bóvedas vacías se reduzcan y que la de $w$ se refuerce.
+Ninguna de las dos operaciones cambia mucho el estado por separado, pero
+repetidas $k$ veces lo llevan de $\ket{s}$ a un estado cercano a
+$\ket{w}$.
+
+Por último, la mejora de $N$ a $\sqrt{N}$ consultas es la mayor posible.
+Bennett, Bernstein, Brassard y Vazirani demostraron que cualquier algoritmo
+cuántico que resuelva la búsqueda no estructurada necesita un número de
+consultas del orden de $\sqrt{N}$~\cite{bbbv97}, así que el algoritmo de
+Grover es óptimo salvo por una constante. En particular, un computador
+cuántico no resuelve este problema de forma exponencialmente más rápida que
+uno clásico: la ventaja es cuadrática.

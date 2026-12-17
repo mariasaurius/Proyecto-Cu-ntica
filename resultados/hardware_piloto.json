@@ -1,0 +1,105 @@
+{
+  "dispositivo": "ibm_kingston",
+  "ronda": "piloto",
+  "trabajo": "dci0b09kg2os73eiqft0",
+  "estado": "terminado",
+  "criterio": 0.5,
+  "semilla": 2026,
+  "retardo_entre_disparos_s": 0.00025,
+  "uso_qpu_estimado_s": 0.511644,
+  "tamanos": [
+    {
+      "n": 2,
+      "w": 1,
+      "bits": "01",
+      "k": 1,
+      "disparos": 1000,
+      "puertas": {
+        "rz": 22,
+        "sx": 19,
+        "cz": 7,
+        "barrier": 2,
+        "measure": 2,
+        "x": 1
+      },
+      "cz": 7,
+      "profundidad": 34,
+      "duracion_por_disparo_s": 3.0399999999999997e-06,
+      "qubits_fisicos": [
+        117,
+        105,
+        125
+      ],
+      "p_teorica": 1.0,
+      "p_sin_error": 0.9788209745917257,
+      "p_estimada": 0.9841157309437942,
+      "aciertos": 940,
+      "fraccion": 0.94,
+      "ic95": [
+        0.9252804130492733,
+        0.9547195869507266
+      ],
+      "azar": 0.25,
+      "fidelidad_hellinger": 0.94,
+      "cumple_criterio": true,
+      "conteos": {
+        "01": 940,
+        "00": 20,
+        "10": 14,
+        "11": 26
+      }
+    },
+    {
+      "n": 3,
+      "w": 5,
+      "bits": "101",
+      "k": 2,
+      "disparos": 1000,
+      "puertas": {
+        "sx": 117,
+        "rz": 102,
+        "cz": 54,
+        "x": 5,
+        "barrier": 3,
+        "measure": 3
+      },
+      "cz": 54,
+      "profundidad": 210,
+      "duracion_por_disparo_s": 8.603999999999994e-06,
+      "qubits_fisicos": [
+        23,
+        16,
+        22,
+        24
+      ],
+      "p_teorica": 0.9453125000000001,
+      "p_sin_error": 0.8892516705590909,
+      "p_estimada": 0.8544642610055044,
+      "aciertos": 688,
+      "fraccion": 0.688,
+      "ic95": [
+        0.6592837591318083,
+        0.7167162408681916
+      ],
+      "azar": 0.125,
+      "fidelidad_hellinger": 0.8757196813106691,
+      "cumple_criterio": true,
+      "conteos": {
+        "101": 688,
+        "001": 61,
+        "011": 38,
+        "100": 54,
+        "010": 28,
+        "110": 34,
+        "000": 37,
+        "111": 60
+      }
+    }
+  ],
+  "uso_qpu_s": 3,
+  "tiempos": {
+    "created": "2026-12-17T15:53:37.729231Z",
+    "finished": "2026-12-17T16:07:43.217114Z",
+    "running": "2026-12-17T15:53:39.557441Z"
+  }
+}
