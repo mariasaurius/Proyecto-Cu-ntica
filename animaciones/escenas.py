@@ -1080,3 +1080,181 @@ class E14_Reflexiones(Scene):
         puente.move_to([3.5, -3.6, 0])
         self.play(FadeIn(puente), Indicate(cuenta[4], color=VERDE))
         self.wait(3)
+
+
+class E15_Iteraciones(Scene):
+    """Cada iteración (oráculo y difusor) gira la flecha 2 theta hacia la gema."""
+
+    def construct(self):
+        self.add(titulo("Cada iteración es un giro"))
+        r = VAC
+        C, R, th = np.array([-3.6, -0.8, 0.0]), 2.7, np.arcsin(1 / np.sqrt(8))
+        es = np.array([np.cos(th), np.sin(th), 0.0])
+
+        def punta(a, rad=R):
+            return C + rad * np.array([np.cos(a), np.sin(a), 0.0])
+
+        def flecha(a, color=AMARILLO, ancho=7):
+            return Arrow(C, punta(a), buff=0, color=color, stroke_width=ancho, tip_length=0.26).set_z_index(3)
+
+        def ket(t, donde, color, tam=36):
+            return MathTex(r"|" + t + r"\rangle", font_size=tam, color=color).move_to(donde)
+
+        def fila(nombre, angulo, prob, y, color=BLANCO):
+            return VGroup(texto(nombre, 26, color).move_to([0.9, y, 0], aligned_edge=LEFT),
+                          MathTex(angulo, font_size=38, color=color).move_to([4.35, y, 0]),
+                          texto(prob, 28, color).move_to([6.0, y, 0]))
+
+        circulo = Circle(radius=R, color=GRIS, stroke_width=2).move_to(C)
+        cruz = VGroup(Line(C + LEFT * (R + 0.25), C + RIGHT * (R + 0.25), color=GRIS, stroke_width=2),
+                      Line(C + DOWN * (R + 0.1), C + UP * (R + 0.1), color=GRIS, stroke_width=2))
+        pw, pr = Dot(punta(PI / 2), radius=0.08, color=AMARILLO), Dot(punta(0), radius=0.07, color=AZUL)
+        nw = VGroup(ket("w", ORIGIN, AMARILLO), texto("la gema", 22, AMARILLO)).arrange(RIGHT, buff=0.12)
+        nw.move_to(punta(PI / 2, R + 0.32) + RIGHT * 0.3, aligned_edge=LEFT)
+        nr = ket(r, punta(0, R + 0.5) + DOWN * 0.3, AZUL)
+        recta = DashedLine(C - 0.5 * es, C + (R + 0.15) * es, color=VERDE, stroke_width=2.5)
+        s0 = Arrow(C, punta(th), buff=0, color=VERDE, stroke_width=4, tip_length=0.2)
+        ns = ket("s", punta(th, R + 0.45), VERDE)
+        estado = flecha(th)
+
+        rad = 1.35
+        arco0 = Arc(radius=rad, start_angle=0, angle=th, arc_center=C, color=VERDE, stroke_width=4)
+        nth = MathTex(r"\theta", font_size=30, color=VERDE).move_to(punta(th / 2, rad + 0.3))
+        arco1 = Arc(radius=rad, start_angle=th, angle=2 * th, arc_center=C, color=AMARILLO, stroke_width=4)
+        n2a = MathTex(r"2\theta", font_size=30, color=AMARILLO).move_to(punta(2 * th, rad + 0.36))
+        n2a.add_background_rectangle(color=FONDO, opacity=1, buff=0.05).set_z_index(4)
+        arco2 = Arc(radius=rad, start_angle=3 * th, angle=2 * th, arc_center=C, color=AMARILLO, stroke_width=4)
+        n2b = MathTex(r"2\theta", font_size=30, color=AMARILLO).move_to(punta(4 * th, rad + 0.36))
+        n2b.add_background_rectangle(color=FONDO, opacity=1, buff=0.05).set_z_index(4)
+
+        pasos = VGroup(
+            VGroup(texto("Oráculo: refleja respecto a", 26, ROJO),
+                   MathTex(r"|" + r + r"\rangle", font_size=36, color=ROJO)).arrange(RIGHT, buff=0.14),
+            VGroup(texto("Difusor: refleja respecto a", 26, VERDE),
+                   MathTex(r"|s\rangle", font_size=36, color=VERDE)).arrange(RIGHT, buff=0.14),
+        ).arrange(DOWN, buff=0.28, aligned_edge=LEFT).move_to([3.9, 2.15, 0])
+        cab = VGroup(texto("ángulo", 22, GRIS).move_to([4.35, 0.95, 0]),
+                     texto("probabilidad", 22, GRIS).move_to([6.0, 0.95, 0]))
+        f0 = fila("al inicio", r"\theta", "12,5 %", 0.4, VERDE)
+        f1 = fila("1 iteración", r"3\theta", "78,1 %", -0.2)
+        f2 = fila("2 iteraciones", r"5\theta", "94,5 %", -0.8, AMARILLO)
+        cierre = VGroup(texto("cada iteración gira la flecha", 28, AMARILLO),
+                        VGroup(MathTex(r"2\theta", font_size=42, color=AMARILLO),
+                               texto("hacia la gema", 28, AMARILLO)).arrange(RIGHT, buff=0.18)
+                        ).arrange(DOWN, buff=0.2).move_to([3.9, -2.3, 0])
+
+        def refleja(a, b, color, cual):
+            cuerda = DashedLine(punta(a), punta(b), color=color, stroke_width=3)
+            self.play(Indicate(pasos[cual], color=color, scale_factor=1.08), Create(cuerda), run_time=0.8)
+            self.play(Transform(estado, flecha(b)), run_time=1.0)
+            self.play(FadeOut(cuerda), run_time=0.3)
+
+        self.play(Create(circulo), Create(cruz), FadeIn(pw), FadeIn(pr), FadeIn(nw), FadeIn(nr))
+        self.play(Create(recta), GrowArrow(s0), FadeIn(ns))
+        self.play(Create(arco0), FadeIn(nth), FadeIn(cab), FadeIn(f0))
+        self.add(estado)
+        self.wait(1.5)
+
+        # Primera iteración: de theta a 3 theta
+        self.play(FadeIn(pasos))
+        refleja(th, -th, ROJO, 0)
+        refleja(-th, 3 * th, VERDE, 1)
+        self.play(Create(arco1), FadeIn(n2a), FadeIn(f1))
+        self.wait(2)
+
+        # Segunda iteración: de 3 theta a 5 theta
+        self.add(flecha(3 * th, ancho=4).set_opacity(0.3).set_z_index(1))
+        refleja(3 * th, -3 * th, ROJO, 0)
+        refleja(-3 * th, 5 * th, VERDE, 1)
+        self.play(Create(arco2), FadeIn(n2b), FadeIn(f2))
+        self.play(Flash(pw, color=AMARILLO, flash_radius=0.45), FadeIn(cierre))
+        self.wait(3)
+
+
+class E16_CuandoParar(Scene):
+    """Con una iteración de más la flecha se pasa de la gema: de ahí sale cuántas iteraciones hacer."""
+
+    def construct(self):
+        self.add(titulo("¿Cuándo parar?"))
+        r = VAC
+        C, R, th = np.array([-3.6, -0.8, 0.0]), 2.7, np.arcsin(1 / np.sqrt(8))
+
+        def punta(a, rad=R):
+            return C + rad * np.array([np.cos(a), np.sin(a), 0.0])
+
+        def flecha(a, color=AMARILLO, ancho=7):
+            return Arrow(C, punta(a), buff=0, color=color, stroke_width=ancho, tip_length=0.26).set_z_index(3)
+
+        def ket(t, donde, color, tam=36):
+            return MathTex(r"|" + t + r"\rangle", font_size=tam, color=color).move_to(donde)
+
+        def fila(nombre, angulo, prob, y, color=BLANCO):
+            return VGroup(texto(nombre, 26, color).move_to([0.9, y, 0], aligned_edge=LEFT),
+                          MathTex(angulo, font_size=38, color=color).move_to([4.35, y, 0]),
+                          texto(prob, 28, color).move_to([6.0, y, 0]))
+
+        def altura(a, color=AMARILLO):
+            pie = np.array([C[0], punta(a)[1], 0.0])
+            return VGroup(Line(punta(a), pie, color=color, stroke_width=2.5),
+                          Line(C, pie, color=color, stroke_width=10)).set_z_index(2)
+
+        def renglon(t, tex, y, color=BLANCO, tam=44):
+            return VGroup(texto(t, 26, GRIS).move_to([3.9, y, 0]),
+                          MathTex(tex, font_size=tam, color=color).move_to([3.9, y - 0.65, 0]))
+
+        circulo = Circle(radius=R, color=GRIS, stroke_width=2).move_to(C)
+        cruz = VGroup(Line(C + LEFT * (R + 0.25), C + RIGHT * (R + 0.25), color=GRIS, stroke_width=2),
+                      Line(C + DOWN * (R + 0.1), C + UP * (R + 0.1), color=GRIS, stroke_width=2))
+        pw, pr = Dot(punta(PI / 2), radius=0.08, color=AMARILLO), Dot(punta(0), radius=0.07, color=AZUL)
+        nw = VGroup(ket("w", ORIGIN, AMARILLO), texto("la gema", 22, AMARILLO)).arrange(RIGHT, buff=0.12)
+        nw.move_to(punta(PI / 2, R + 0.32) + RIGHT * 0.3, aligned_edge=LEFT)
+        nr = ket(r, punta(0, R + 0.5) + DOWN * 0.3, AZUL)
+
+        lema = texto("probabilidad = altura al cuadrado", 26, AMARILLO).move_to([3.9, 2.45, 0])
+        cab = VGroup(texto("ángulo", 22, GRIS).move_to([4.35, 1.75, 0]),
+                     texto("probabilidad", 22, GRIS).move_to([6.0, 1.75, 0]))
+        filas = [fila("al inicio", r"\theta", "12,5 %", 1.2),
+                 fila("1 iteración", r"3\theta", "78,1 %", 0.6),
+                 fila("2 iteraciones", r"5\theta", "94,5 %", 0.0, AMARILLO),
+                 fila("3 iteraciones", r"7\theta", "33,0 %", -0.6, ROJO)]
+        aviso = texto("una de más: la flecha se pasa de la gema", 24, ROJO).move_to([3.9, -1.4, 0])
+        estado, alt = flecha(th), altura(th)
+
+        self.play(Create(circulo), Create(cruz), FadeIn(pw), FadeIn(pr), FadeIn(nw), FadeIn(nr))
+        self.play(GrowArrow(estado), FadeIn(lema))
+        self.play(Create(alt), FadeIn(cab), FadeIn(filas[0]))
+        self.wait(1.5)
+
+        # Dos iteraciones: la flecha sube hasta quedar casi sobre la gema
+        for i in (1, 2):
+            self.add(flecha((2 * i - 1) * th, ancho=4).set_opacity(0.3).set_z_index(1))
+            self.play(Rotate(estado, 2 * th, about_point=C), Transform(alt, altura((2 * i + 1) * th)), run_time=1.5)
+            self.play(FadeIn(filas[i]))
+            self.wait(1.3)
+        self.play(Flash(pw, color=AMARILLO, flash_radius=0.45))
+        self.wait(0.8)
+
+        # Una iteración de más: se pasa de la vertical y la altura baja
+        self.add(flecha(5 * th, ancho=4).set_opacity(0.3).set_z_index(1))
+        self.play(Rotate(estado, 2 * th, about_point=C), Transform(alt, altura(7 * th, ROJO)), run_time=1.6)
+        self.play(estado.animate.set_color(ROJO), FadeIn(filas[3]), FadeIn(aviso))
+        self.wait(3)
+
+        # La regla: (2k + 1) theta lo más cerca posible de 90 grados
+        self.play(FadeOut(lema), FadeOut(cab), FadeOut(aviso), *[FadeOut(f) for f in filas])
+        g1 = renglon("ángulo después de k iteraciones", r"(2k+1)\,\theta", 2.45)
+        g2 = renglon("probabilidad de encontrar la gema", r"P_k=\sin^2\!\big((2k+1)\,\theta\big)", 1.0)
+        g3 = renglon("se para lo más cerca de 90°", r"k=\left\lfloor\tfrac{\pi}{4}\sqrt{N}\,\right\rfloor", -0.4, AMARILLO, 52)
+        g3[1].move_to([3.9, -1.5, 0])
+        marco = SurroundingRectangle(g3[1], color=AMARILLO, buff=0.2, stroke_width=3)
+        for g in (g1, g2):
+            self.play(FadeIn(g[0]), Write(g[1]))
+            self.wait(2)
+        self.play(FadeIn(g3[0]), Write(g3[1]))
+        self.play(Create(marco))
+        self.wait(1.5)
+        fin = texto("con 8 bóvedas: 2 iteraciones", 28, AMARILLO).move_to([3.9, -2.85, 0])
+        self.add(estado.copy().set_opacity(0.3).set_z_index(1))
+        self.play(Transform(estado, flecha(5 * th)), Transform(alt, altura(5 * th)), FadeIn(fin))
+        self.play(Flash(pw, color=AMARILLO, flash_radius=0.45))
+        self.wait(3)
