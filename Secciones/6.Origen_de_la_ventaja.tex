@@ -1,8 +1,8 @@
 En la Sección~\ref{sec:grover} se vio qué le hace una iteración de Grover a
 las amplitudes, pero no cuántas iteraciones hacen falta ni por qué ese
 número es mucho menor que el de consultas clásicas. Las dos cosas se
-entienden al mirar el algoritmo de forma geométrica: aunque el espacio de
-estados tiene dimensión $N$, el estado nunca sale de un plano, y en ese
+entienden al seguir mirando el estado como una flecha: aunque el espacio de
+estados tiene dimensión $N$, la flecha nunca sale de un plano, y en ese
 plano cada iteración es un giro.
 
 \subsection*{El plano de la búsqueda}
@@ -11,81 +11,216 @@ Sea $\ket{r}$ la superposición uniforme de las $N - 1$ bóvedas vacías,
 \[
   \ket{r} = \frac{1}{\sqrt{N-1}} \sum_{x \neq w} \ket{x}.
 \]
-Este estado tiene norma $1$ y es ortogonal a $\ket{w}$, porque $\ket{w}$ no
-aparece en la suma. Al separar en la superposición
-uniforme~\eqref{eq:s}, $\ket{s} = \frac{1}{\sqrt{N}}\sum_x \ket{x}$, el
-término de $w$ de todos los demás, se obtiene
+Este estado tiene norma $1$ y es perpendicular a $\ket{w}$, porque en
+\[
+  \braket{w}{r} = \frac{1}{\sqrt{N-1}} \sum_{x \neq w} \braket{w}{x} = 0
+\]
+cada término es el producto interno de dos bóvedas distintas, que vale
+cero. Por eso $\ket{w}$ y $\ket{r}$ sirven como los dos ejes de un plano.
+En las figuras de esta sección, $\ket{r}$ es el eje horizontal y $\ket{w}$
+es el eje vertical. En la superposición uniforme~\eqref{eq:s},
+$\ket{s} = \frac{1}{\sqrt{N}}\sum_x \ket{x}$, se separa el término de $w$
+de todos los demás y se obtiene
 \[
   \ket{s}
   = \frac{1}{\sqrt{N}}\ket{w} + \frac{1}{\sqrt{N}} \sum_{x \neq w} \ket{x}
   = \frac{1}{\sqrt{N}}\ket{w} + \sqrt{\frac{N-1}{N}}\,\ket{r}.
 \]
-Los dos coeficientes son positivos y la suma de sus cuadrados es
-$\frac{1}{N} + \frac{N-1}{N} = 1$, así que son el seno y el coseno de un
-mismo ángulo. Se define $\theta$ como el ángulo entre $0$ y $\pi/2$ que
-cumple
-\begin{equation}\label{eq:theta}
-  \sin\theta = \frac{1}{\sqrt{N}},
-  \qquad
-  \cos\theta = \sqrt{\frac{N-1}{N}},
-\end{equation}
-de modo que $\ket{s} = \sin\theta\,\ket{w} + \cos\theta\,\ket{r}$. Por
-ejemplo, $\theta = 30^\circ$ para $N = 4$ y
-$\theta \approx 20{,}7^\circ$ para $N = 8$.
+En el plano, $\ket{s}$ es una flecha de largo $1$ que sube
+$\frac{1}{\sqrt{N}}$ en la dirección de la gema y avanza
+$\sqrt{\frac{N-1}{N}}$ en la dirección de las bóvedas vacías. Tiene un
+poco de gema y mucho de bóvedas vacías, así que queda casi acostada sobre
+el eje horizontal, como muestra el panel izquierdo de la
+Figura~\ref{fig:plano}.
 
-En general, para un ángulo $\varphi$ cualquiera se denota
+La altura de la flecha es lo que $\ket{s}$ tiene en la dirección de
+$\ket{w}$, y también se puede calcular con el producto interno de $\ket{w}$
+con $\ket{s}$. Como $\braket{w}{x}$ vale $1$ cuando $x = w$ y $0$ cuando
+$x \neq w$, de toda la suma solo queda el término de $w$:
+\[
+  \braket{w}{s} = \frac{1}{\sqrt{N}} \sum_x \braket{w}{x} = \frac{1}{\sqrt{N}}.
+\]
+En general, el producto interno de $\ket{w}$ con un estado es la amplitud
+de $w$ en ese estado, es decir, la altura de su flecha. De la misma forma,
+el ancho es $\braket{r}{s} = \sqrt{\frac{N-1}{N}}$.
+
+La flecha, su altura y su ancho forman un triángulo rectángulo cuya
+hipotenusa mide $1$, porque la flecha tiene largo $1$. Sea $\theta$ el
+ángulo entre la flecha y el eje de $\ket{r}$. El seno de un ángulo es el
+cateto opuesto dividido entre la hipotenusa, que aquí es la altura dividida
+entre $1$, y el coseno es el cateto adyacente dividido entre la hipotenusa,
+que aquí es el ancho dividido entre $1$. Por eso la altura es el seno de
+$\theta$ y el ancho es el coseno:
+\begin{equation}\label{eq:theta}
+  \sin\theta = \braket{w}{s} = \frac{1}{\sqrt{N}},
+  \qquad
+  \cos\theta = \braket{r}{s} = \sqrt{\frac{N-1}{N}},
+\end{equation}
+de modo que $\ket{s} = \sin\theta\,\ket{w} + \cos\theta\,\ket{r}$. El
+ángulo $\theta$ no es un dato nuevo: es otra forma de decir qué tan alta
+está la flecha, y queda determinado por $N$. Por ejemplo,
+$\theta = 30^\circ$ para $N = 4$ y $\theta \approx 20{,}7^\circ$ para
+$N = 8$.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=latex]
+  \def\radio{3.4}
+  % ---------- izquierda: el estado inicial ----------
+  \begin{scope}
+    \def\ang{20.705}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (5.7,0)
+         node[right, font=\small] {$\ket{r}$ {\scriptsize (vacías)}};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,4.0)
+         node[above, font=\small] {$\ket{w}$ {\scriptsize (gema)}};
+    \draw[grisClaroUN] (0:\radio) arc (0:90:\radio);
+    % ancho (coseno) y altura (seno)
+    \draw[line width=2.2pt, grisOscuroUN] (0,0) -- ({\radio*cos(\ang)},0);
+    \draw[line width=2.2pt, rojoUN] ({\radio*cos(\ang)},0) -- (\ang:\radio);
+    \draw[grisOscuroUN] ({\radio*cos(\ang)-0.2},0) -- ({\radio*cos(\ang)-0.2},0.2)
+         -- ({\radio*cos(\ang)},0.2);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \node[font=\small, text=verdeOscuroUN] at ($(\ang:\radio)+(-0.5,0.3)$) {$\ket{s}$};
+    \node[font=\scriptsize, text=verdeOscuroUN] at ($(\ang:1.9)+(\ang+90:0.25)$) {$1$};
+    \draw (1.15,0) arc (0:\ang:1.15);
+    \node[font=\small] at (\ang/2:1.4) {$\theta$};
+    \node[font=\small, text=rojoUN, anchor=west] at ({\radio*cos(\ang)+0.08},{\radio*sin(\ang)/2})
+         {$\sin\theta = \frac{1}{\sqrt{N}}$};
+    \node[font=\small, text=grisOscuroUN, anchor=north] at ({\radio*cos(\ang)/2},-0.12)
+         {$\cos\theta = \sqrt{\frac{N-1}{N}}$};
+    % barra de probabilidades: el cuadrado de la altura y el del ancho suman 1
+    \node[font=\scriptsize, anchor=south west] at (-0.05,-1.5) {probabilidades (suman $1$):};
+    \fill[rojoUN] (0,-1.9) rectangle ({\radio*sin(\ang)^2},-1.52);
+    \fill[grisOscuroUN!55] ({\radio*sin(\ang)^2},-1.9) rectangle (\radio,-1.52);
+    \draw[grisOscuroUN] (0,-1.9) rectangle (\radio,-1.52);
+    \node[font=\scriptsize, text=rojoUN, anchor=north west] at (-0.08,-1.93)
+         {$\sin^2\theta = \frac{1}{N}$};
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=north west] at (1.75,-1.93)
+         {$\cos^2\theta = \frac{N-1}{N}$};
+  \end{scope}
+  % ---------- derecha: una flecha cualquiera ----------
+  \begin{scope}[xshift=10.2cm]
+    \def\ang{55}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (4.3,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,4.0) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:90:\radio);
+    \draw[line width=2.2pt, grisOscuroUN] (0,0) -- ({\radio*cos(\ang)},0);
+    \draw[line width=2.2pt, rojoUN] ({\radio*cos(\ang)},0) -- (\ang:\radio);
+    \draw[grisOscuroUN] ({\radio*cos(\ang)-0.2},0) -- ({\radio*cos(\ang)-0.2},0.2)
+         -- ({\radio*cos(\ang)},0.2);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \node[font=\small, text=verdeOscuroUN] at ($(\ang:\radio)+(0.5,0.25)$) {$\ket{v_\varphi}$};
+    \node[font=\scriptsize, text=verdeOscuroUN] at ($(\ang:1.9)+(\ang+90:0.25)$) {$1$};
+    \draw (0.9,0) arc (0:\ang:0.9);
+    \node[font=\small] at (\ang/2:1.2) {$\varphi$};
+    \node[font=\small, text=rojoUN, anchor=west] at ({\radio*cos(\ang)+0.08},{\radio*sin(\ang)/2})
+         {$\sin\varphi$};
+    \node[font=\small, text=grisOscuroUN, anchor=north] at ({\radio*cos(\ang)/2},-0.12) {$\cos\varphi$};
+    % barra de probabilidades: el cuadrado de la altura y el del ancho suman 1
+    \node[font=\scriptsize, anchor=south west] at (-0.05,-1.5) {probabilidades (suman $1$):};
+    \fill[rojoUN] (0,-1.9) rectangle ({\radio*sin(\ang)^2},-1.52);
+    \fill[grisOscuroUN!55] ({\radio*sin(\ang)^2},-1.9) rectangle (\radio,-1.52);
+    \draw[grisOscuroUN] (0,-1.9) rectangle (\radio,-1.52);
+    \node[font=\scriptsize, text=white] at ({\radio*sin(\ang)^2/2},-1.71) {$\sin^2\varphi$};
+    \node[font=\scriptsize, text=white] at ({\radio*(1+sin(\ang)^2)/2},-1.71) {$\cos^2\varphi$};
+    \node[font=\scriptsize, text=rojoUN, anchor=north] at ({\radio*sin(\ang)^2/2},-1.93) {medir $w$};
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=north] at ({\radio*(1+sin(\ang)^2)/2},-1.93)
+         {medir una vacía};
+  \end{scope}
+\end{tikzpicture}
+\caption{El plano de la búsqueda. Izquierda: el estado inicial $\ket{s}$
+para $N = 8$; su altura es $\sin\theta = 1/\sqrt{N}$ y su ancho es
+$\cos\theta$. Derecha: una flecha cualquiera de largo $1$, que forma un
+ángulo $\varphi$ con el eje de $\ket{r}$; su altura $\sin\varphi$ es la
+amplitud de $w$, así que la probabilidad de medir $w$ es $\sin^2\varphi$.
+Las barras muestran las probabilidades en cada panel: el cuadrado de la
+altura es la de medir $w$, el cuadrado del ancho es la de medir una bóveda
+vacía, y las dos suman $1$.}
+\label{fig:plano}
+\end{figure}
+
+Lo mismo vale para cualquier otra flecha de largo $1$ del plano. La que
+forma un ángulo $\varphi$ con el eje de $\ket{r}$ tiene altura
+$\sin\varphi$ y ancho $\cos\varphi$, y se denota por
 \begin{equation}\label{eq:v}
   \ket{v_\varphi} = \sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}.
 \end{equation}
-Los estados~\eqref{eq:v},
-$\ket{v_\varphi} = \sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}$, son los
-vectores de norma $1$ del plano generado por $\ket{w}$ y $\ket{r}$ que
-tienen coeficientes reales, y $\varphi$ es el ángulo que forman con
-$\ket{r}$. En particular, $\ket{v_0} = \ket{r}$,
-$\ket{v_{\pi/2}} = \ket{w}$ y $\ket{v_\theta} = \ket{s}$. Como la amplitud
-de $\ket{w}$ en $\ket{v_\varphi}$ es $\sin\varphi$, la probabilidad de
-medir $w$ es $\sin^2\varphi$. El algoritmo empieza en el ángulo $\theta$,
-que es pequeño cuando $N$ es grande, y el objetivo es llevar el estado lo
-más cerca posible del ángulo $\pi/2$, es decir, de $\ket{w}$.
+En particular, $\ket{v_0} = \ket{r}$, $\ket{v_{\pi/2}} = \ket{w}$ y
+$\ket{v_\theta} = \ket{s}$.
+
+La altura de la flecha es la amplitud de $w$ y, por la regla de Born de la
+Sección~\ref{sec:problema}, la probabilidad de medir $w$ es el cuadrado del
+valor absoluto de esa amplitud. En el estado~\eqref{eq:v},
+$\ket{v_\varphi} = \sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}$, esa
+probabilidad es $\abs{\sin\varphi}^2 = \sin^2\varphi$. El valor absoluto
+hace falta en general porque una amplitud puede ser un número complejo, y
+el cuadrado de un número complejo puede no ser positivo (por ejemplo,
+$i^2 = -1$, mientras que $\abs{i}^2 = 1$). En este trabajo todas las
+amplitudes son reales, y el cuadrado de un número real nunca es negativo,
+aunque el número lo sea. El cuadrado, en cambio, no se puede quitar,
+porque es lo que hace que las probabilidades sumen $1$. Por el teorema de
+Pitágoras, en el triángulo de la Figura~\ref{fig:plano} el cuadrado de la
+altura más el cuadrado del ancho es el cuadrado del largo de la flecha:
+\[
+  \sin^2\varphi + \cos^2\varphi = 1.
+\]
+El primer término, $\sin^2\varphi$, es la probabilidad de medir $w$. El
+segundo es la probabilidad de medir alguna de las bóvedas vacías: en
+$\ket{v_\varphi}$ cada una de las $N - 1$ bóvedas vacías tiene amplitud
+$\frac{\cos\varphi}{\sqrt{N-1}}$ y, por lo tanto, probabilidad
+$\frac{\cos^2\varphi}{N-1}$, y entre todas suman $\cos^2\varphi$. Las dos
+probabilidades suman $1$, como muestran las barras de la
+Figura~\ref{fig:plano}. Sin el cuadrado eso no ocurre: con
+$\varphi = 45^\circ$ la altura y el ancho valen
+$\frac{\sqrt{2}}{2} \approx 0{,}71$ cada uno y suman
+$\sqrt{2} \approx 1{,}41$, mientras que sus cuadrados valen $0{,}5$ cada
+uno y suman $1$. Además, como la altura de una flecha de
+largo $1$ está entre $-1$ y $1$, su cuadrado siempre está entre $0$ y $1$,
+como debe estar una probabilidad.
+
+Mientras más cerca de la vertical esté la flecha, más probable es
+encontrar la gema. El algoritmo empieza en el ángulo $\theta$, que es
+pequeño cuando $N$ es grande y en el que la probabilidad de medir $w$ es
+$\sin^2\theta = \frac{1}{N}$, la misma de elegir una bóveda al azar. El
+objetivo es llevar la flecha lo más cerca posible del ángulo $\pi/2$, es
+decir, de $\ket{w}$.
 
 \subsection*{Cada iteración es un giro}
 
+Como todas las flechas tienen largo $1$, la punta se mueve sobre un
+círculo, y cada una de las dos operaciones de una iteración la mueve con
+una reflexión. La Figura~\ref{fig:geometria} muestra las dos reflexiones
+de la primera iteración.
+
 El oráculo de fase deja igual a $\ket{r}$, porque en $\ket{r}$ solo
-aparecen bóvedas distintas de $w$, y le cambia el signo a $\ket{w}$. Usando
-que $\sin(-\varphi) = -\sin\varphi$ y $\cos(-\varphi) = \cos\varphi$,
+aparecen bóvedas distintas de $w$, y le cambia el signo a $\ket{w}$. La
+altura de la flecha cambia de signo y su ancho no cambia:
 \[
   O_f\ket{v_\varphi}
   = -\sin\varphi\,\ket{w} + \cos\varphi\,\ket{r}
-  = \ket{v_{-\varphi}}.
+  = \ket{v_{-\varphi}},
 \]
-El oráculo cambia el ángulo $\varphi$ por $-\varphi$, es decir, refleja el
-estado respecto al eje de $\ket{r}$.
+donde se usó que $\sin(-\varphi) = -\sin\varphi$ y
+$\cos(-\varphi) = \cos\varphi$. El oráculo cambia el ángulo $\varphi$ por
+$-\varphi$, es decir, refleja la flecha respecto al eje de $\ket{r}$. En
+la primera iteración, la altura de $\ket{s}$ pasa de $\frac{1}{\sqrt{N}}$
+a $-\frac{1}{\sqrt{N}}$ y la flecha baja al estado
+$\ket{p} = O_f\ket{s}$, que está en el ángulo $-\theta$ (panel a).
 
-Para el difusor $D = 2\ketbra{s}{s} - I$ se tiene
-$D\ket{s} = 2\ket{s}\braket{s}{s} - \ket{s} = \ket{s}$. Sea
-$\ket{s^\perp} = \cos\theta\,\ket{w} - \sin\theta\,\ket{r}$, que es el
-estado del plano perpendicular a $\ket{s}$, ya que
-$\braket{s}{s^\perp} = \sin\theta\cos\theta - \cos\theta\sin\theta = 0$.
-Entonces $D\ket{s^\perp} = 2\ket{s}\braket{s}{s^\perp} - \ket{s^\perp} = -\ket{s^\perp}$.
-El difusor deja igual a $\ket{s}$ y le cambia el signo a la dirección
-perpendicular, así que es la reflexión respecto a la recta de $\ket{s}$.
-Para ver su efecto sobre el ángulo, se escribe $\varphi = \theta + \alpha$,
-donde $\alpha$ es el ángulo medido desde $\ket{s}$. Por las fórmulas del
-seno y del coseno de una suma,
+El difusor es la reflexión respecto a $\ket{s}$, como se vio en la
+Sección~\ref{sec:grover}. El estado reflejado
+$2\ket{s}\braket{s}{p} - \ket{p}$ es una combinación de $\ket{s}$ y
+$\ket{p}$, así que sigue en el plano. Una reflexión deja la flecha al otro
+lado de la recta, formando con ella el mismo ángulo que antes. Como
+$\ket{p}$ está $2\theta$ por debajo de $\ket{s}$, su reflejo
+$\ket{A} = D\ket{p}$ queda $2\theta$ por encima de $\ket{s}$, en el ángulo
+$\theta + 2\theta = 3\theta$ (panel b). En general, una flecha que está en
+el ángulo $\varphi$ forma con la recta de $\ket{s}$ un ángulo
+$\varphi - \theta$, y su reflejo queda al otro lado con ese mismo ángulo,
+es decir, en $\theta - (\varphi - \theta) = 2\theta - \varphi$:
 \[
-  \cos\alpha\,\ket{s} + \sin\alpha\,\ket{s^\perp}
-  = \sin(\theta + \alpha)\,\ket{w} + \cos(\theta + \alpha)\,\ket{r}
-  = \ket{v_{\theta + \alpha}},
+  D\ket{v_\varphi} = \ket{v_{2\theta - \varphi}}.
 \]
-y al aplicar $D$ el segundo término cambia de signo:
-\[
-  D\ket{v_{\theta + \alpha}}
-  = \cos\alpha\,\ket{s} - \sin\alpha\,\ket{s^\perp}
-  = \ket{v_{\theta - \alpha}}.
-\]
-El difusor cambia $\alpha$ por $-\alpha$, lo que en términos de
-$\varphi = \theta + \alpha$ significa pasar del ángulo $\varphi$ al ángulo
-$\theta - \alpha = 2\theta - \varphi$.
 
 Al juntar las dos reflexiones, el oráculo lleva el ángulo $\varphi$ a
 $-\varphi$ y el difusor lleva $-\varphi$ a $2\theta - (-\varphi)$, de modo
@@ -95,60 +230,92 @@ que
 \end{equation}
 La ecuación~\eqref{eq:giro},
 $D\,O_f\ket{v_\varphi} = \ket{v_{\varphi + 2\theta}}$, dice que cada
-iteración de Grover gira el estado un ángulo $2\theta$ hacia $\ket{w}$, sin
-sacarlo del plano. La Figura~\ref{fig:geometria} muestra las dos
-reflexiones y el giro que resulta.
+iteración de Grover gira la flecha un ángulo $2\theta$ hacia $\ket{w}$, sin
+sacarla del plano (panel c). También es común llamar $\theta/2$ al ángulo
+inicial, y en ese caso cada iteración gira $\theta$ en lugar de $2\theta$;
+la geometría es la misma y solo cambia el nombre del ángulo.
 
 \begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[>=latex]
-  \def\R{3}
-  \def\t{20.705}
-  % ---------- una iteración: dos reflexiones ----------
+  \def\radio{2.35}
+  \def\ang{20.705}
+  % ---------- (a) el oráculo ----------
   \begin{scope}
-    \draw[->, grisOscuroUN] (-0.3,0) -- (3.9,0) node[right, font=\small] {$\ket{r}$};
-    \draw[->, grisOscuroUN] (0,-1.5) -- (0,3.6) node[above, font=\small] {$\ket{w}$};
-    \draw[grisClaroUN] (-28:\R) arc (-28:100:\R);
-    \draw[dotted, thick, verdeOscuroUN] (0,0) -- (\t:4.1);
-    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\t:\R);
-    \node[font=\small, text=verdeOscuroUN, anchor=west] at (\t:4.15) {$\ket{s}$};
-    \draw[->, thick, dashed, grisOscuroUN] (0,0) -- (-\t:\R)
-         node[right, font=\small] {$O_f\ket{s}$};
-    \draw[->, very thick, rojoUN] (0,0) -- (3*\t:\R)
-         node[above right, font=\small] {$D\,O_f\ket{s}$};
-    \draw (1.25,0) arc (0:\t:1.25);
-    \node[font=\small] at (\t/2:1.5) {$\theta$};
-    \draw (1.25,0) arc (0:-\t:1.25);
-    \node[font=\small] at (-\t/2:1.5) {$\theta$};
-    \draw (\t:1.8) arc (\t:3*\t:1.8);
-    \node[font=\small] at (2*\t:2.1) {$2\theta$};
+    \draw[->, grisOscuroUN] (-0.3,0) -- (3.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-1.5) -- (0,2.9) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (-32:\radio) arc (-32:100:\radio);
+    % alturas
+    \draw[dashed, grisOscuroUN] (\ang:\radio) -- (0,{\radio*sin(\ang)});
+    \draw[dashed, grisOscuroUN] (-\ang:\radio) -- (0,{-\radio*sin(\ang)});
+    \node[font=\scriptsize, anchor=east] at (-0.05,{\radio*sin(\ang)}) {$\frac{1}{\sqrt{N}}$};
+    \node[font=\scriptsize, anchor=east] at (-0.05,{-\radio*sin(\ang)}) {$-\frac{1}{\sqrt{N}}$};
+    % flechas
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[->, very thick, grisOscuroUN] (0,0) -- (-\ang:\radio);
+    \draw[->, thick, dashed, rojoUN] ($(\ang:\radio)+(0.12,-0.1)$) -- ($(-\ang:\radio)+(0.12,0.1)$);
+    \node[font=\small, text=verdeOscuroUN, anchor=south west] at (\ang:\radio) {$\ket{s}$};
+    \node[font=\small, anchor=north west] at ($(-\ang:\radio)+(-0.1,-0.02)$) {$\ket{p} = O_f\ket{s}$};
+    \draw (1.0,0) arc (0:\ang:1.0);
+    \node[font=\small] at (\ang/2:1.25) {$\theta$};
+    \draw (1.0,0) arc (0:-\ang:1.0);
+    \node[font=\small] at (-\ang/2:1.25) {$\theta$};
+    \node[font=\small] at (1.2,-2.25) {(a) El oráculo};
   \end{scope}
-  % ---------- iteraciones sucesivas ----------
-  \begin{scope}[xshift=8.6cm]
-    \draw[->, grisOscuroUN] (-1.3,0) -- (3.9,0) node[right, font=\small] {$\ket{r}$};
-    \draw[->, grisOscuroUN] (0,-0.4) -- (0,3.6) node[above, font=\small] {$\ket{w}$};
-    \draw[grisClaroUN] (0:\R) arc (0:112:\R);
-    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\t:\R)
-         node[right, font=\small] {$k = 0$};
-    \draw[->, very thick, verdeOscuroUN] (0,0) -- (3*\t:\R)
-         node[above right, font=\small] {$k = 1$};
-    \draw[->, very thick, rojoUN] (0,0) -- (5*\t:\R)
-         node[above left, font=\small] {$k = 2$};
-    \draw (1.25,0) arc (0:\t:1.25);
-    \node[font=\small] at (\t/2:1.5) {$\theta$};
-    \draw (\t:1.6) arc (\t:3*\t:1.6);
-    \node[font=\small] at (2*\t:1.9) {$2\theta$};
-    \draw (3*\t:1.95) arc (3*\t:5*\t:1.95);
-    \node[font=\small] at (4*\t:2.25) {$2\theta$};
+  % ---------- (b) el difusor ----------
+  \begin{scope}[xshift=5.9cm]
+    \coordinate (O) at (0,0);
+    \coordinate (S) at (\ang:\radio);
+    \coordinate (P) at (-\ang:\radio);
+    \coordinate (A) at (3*\ang:\radio);
+    \coordinate (M) at ($(O)!0.75!(S)$);
+    \draw[->, grisOscuroUN] (-0.3,0) -- (3.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-1.5) -- (0,2.9) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (-32:\radio) arc (-32:100:\radio);
+    \draw[dotted, thick, verdeOscuroUN] (\ang+180:0.5) -- (\ang:3.25);
+    \draw[dashed] (P) -- (A);
+    \draw[grisOscuroUN] ($(M)+(\ang+180:0.18)$) -- ($(M)+(\ang+180:0.18)+(\ang+90:0.18)$)
+         -- ($(M)+(\ang+90:0.18)$);
+    \draw[->, very thick, verdeOscuroUN] (O) -- (S);
+    \draw[->, very thick, grisOscuroUN] (O) -- (P);
+    \draw[->, very thick, rojoUN] (O) -- (A);
+    \fill (M) circle (1.5pt);
+    \node[font=\scriptsize] at ($(M)+(\ang:0.3)+(\ang+90:0.22)$) {$M$};
+    \node[font=\small, text=verdeOscuroUN, anchor=west] at (\ang:3.3) {$\ket{s}$};
+    \node[font=\small, anchor=north west] at ($(P)+(-0.1,-0.02)$) {$\ket{p}$};
+    \node[font=\small, text=rojoUN, anchor=south west] at ($(A)+(-0.05,0)$) {$\ket{A} = D\ket{p}$};
+    \draw (-\ang:1.25) arc (-\ang:\ang:1.25);
+    \node[font=\small] at (-9:1.6) {$2\theta$};
+    \draw (\ang:1.25) arc (\ang:3*\ang:1.25);
+    \node[font=\small] at (2*\ang:1.58) {$2\theta$};
+    \node[font=\small] at (1.2,-2.25) {(b) El difusor};
+  \end{scope}
+  % ---------- (c) las dos juntas ----------
+  \begin{scope}[xshift=11.8cm]
+    \draw[->, grisOscuroUN] (-0.3,0) -- (3.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-1.5) -- (0,2.9) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (-32:\radio) arc (-32:100:\radio);
+    \draw[->, thick, dashed, grisClaroUN] (0,0) -- (-\ang:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[->, very thick, rojoUN] (0,0) -- (3*\ang:\radio);
+    \draw[->, thick, rojoUN] (\ang+3:\radio+0.3) arc (\ang+3:3*\ang-3:\radio+0.3);
+    \node[font=\small, text=rojoUN, anchor=west] at (2*\ang:\radio+0.38) {giro de $2\theta$};
+    \node[font=\small, text=verdeOscuroUN, anchor=north west] at ($(\ang:\radio)+(0,0.05)$) {$\ket{s}$};
+    \node[font=\small, text=rojoUN, anchor=south] at ($(3*\ang:\radio)+(0,0.08)$) {$\ket{A}$};
+    \draw (1.0,0) arc (0:\ang:1.0);
+    \node[font=\small] at (\ang/2:1.25) {$\theta$};
+    \draw (\ang:1.25) arc (\ang:3*\ang:1.25);
+    \node[font=\small] at (2*\ang:1.58) {$2\theta$};
+    \node[font=\small] at (1.2,-2.25) {(c) Una iteración};
   \end{scope}
 \end{tikzpicture}
-\caption{Geometría del algoritmo de Grover para $N = 8$, donde
-$\theta \approx 20{,}7^\circ$. Izquierda: una iteración son dos
-reflexiones; el oráculo refleja $\ket{s}$ respecto al eje de $\ket{r}$ y el
-difusor refleja el resultado respecto a la recta de $\ket{s}$ (punteada).
-Derecha: cada iteración gira el estado $2\theta$, y después de dos
-iteraciones el ángulo es $5\theta \approx 103{,}5^\circ$, cerca de
-$\ket{w}$.}
+\caption{La primera iteración para $N = 8$, donde
+$\theta \approx 20{,}7^\circ$. (a) El oráculo le cambia el signo a la
+altura de la flecha: refleja $\ket{s}$ respecto al eje de $\ket{r}$ y lo
+lleva a $\ket{p}$. (b) El difusor refleja $\ket{p}$ respecto a la recta de
+$\ket{s}$ (punteada) y lo lleva a $\ket{A}$; el punto $M$ es el de la
+Figura~\ref{fig:reflexion}. (c) Las dos reflexiones juntas son un giro de
+$2\theta$ hacia $\ket{w}$.}
 \label{fig:geometria}
 \end{figure}
 
@@ -171,34 +338,203 @@ y la probabilidad de medir $w$ es
 \end{equation}
 \end{teorema}
 
-La fórmula~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, reproduce
-los valores de la Sección~\ref{sec:grover}. Para $n = 2$ se tiene
-$\theta = 30^\circ$, y con $k = 1$ el ángulo es exactamente $90^\circ$, por
-lo que $P_1 = 1$. Para $n = 3$, los ángulos después de una y dos
+La misma probabilidad se puede escribir con los operadores del circuito:
+\[
+  P_k = \bigl|\bra{w}\,(D\,O_f)^k\,\ket{s}\bigr|^2 .
+\]
+Esta expresión se lee de derecha a izquierda. Se parte del estado
+$\ket{s}$. El exponente de $(D\,O_f)^k$ indica que la pareja $D\,O_f$, en
+la que primero actúa el oráculo y después el difusor, se aplica $k$ veces
+seguidas, una por cada iteración, y eso deja la flecha en el ángulo
+$(2k+1)\theta$. El producto interno con
+$\ket{w}$ toma la altura de esa flecha, que es $\sin((2k+1)\theta)$, y el
+cuadrado la convierte en una probabilidad. El número $k$ no es un
+resultado de la medición ni una cantidad aleatoria: se fija antes de
+ejecutar el circuito, y $P_k$ es la probabilidad de un solo evento, medir
+$w$, cuando se hacen $k$ iteraciones. En el caso más simple, $k = 0$, no
+se aplica ninguna iteración y queda
+\[
+  P_0 = \abs{\braket{w}{s}}^2 = \sin^2\theta = \frac{1}{N},
+\]
+que es la probabilidad de encontrar la gema eligiendo una bóveda al azar.
+A partir de ahí, cada iteración suma $2\theta$ al ángulo.
+
+En la fórmula~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, el
+seno es la altura de la flecha después de $k$ iteraciones, como muestra
+el panel izquierdo de la Figura~\ref{fig:giros}. La fórmula reproduce los
+valores de la Sección~\ref{sec:grover}. Para $n = 2$ se tiene
+$\theta = 30^\circ$, y con $k = 1$ el ángulo es exactamente $90^\circ$,
+por lo que $P_1 = 1$. Para $n = 3$, los ángulos después de una y dos
 iteraciones son $3\theta \approx 62{,}1^\circ$ y
 $5\theta \approx 103{,}5^\circ$, que dan $P_1 \approx 0{,}78$ y
 $P_2 \approx 0{,}945$, los mismos valores que se obtuvieron allí siguiendo
 las amplitudes una por una.
 
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=latex]
+  \def\radio{3.2}
+  % ---------- izquierda: N = 8 ----------
+  \begin{scope}
+    \def\ang{20.705}
+    \draw[->, grisOscuroUN] (-1.5,0) -- (4.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,3.9) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:112:\radio);
+    % alturas: el seno de cada ángulo
+    \draw[dashed, thick, verdeOscuroUN] (\ang:\radio) -- ({\radio*cos(\ang)},0);
+    \draw[dashed, thick, verdeOscuroUN] (3*\ang:\radio) -- ({\radio*cos(3*\ang)},0);
+    \draw[dashed, thick, rojoUN] (5*\ang:\radio) -- ({\radio*cos(5*\ang)},0);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (3*\ang:\radio);
+    \draw[->, very thick, rojoUN] (0,0) -- (5*\ang:\radio);
+    \node[font=\small, anchor=west] at ($(\ang:\radio)+(0.05,0.12)$) {$k = 0$};
+    \node[font=\small, anchor=south west] at (3*\ang:\radio) {$k = 1$};
+    \node[font=\small, anchor=south east] at (5*\ang:\radio) {$k = 2$};
+    \node[font=\scriptsize, text=verdeOscuroUN, anchor=east] at ({\radio*cos(\ang)-0.06},0.38) {$\sin\theta$};
+    \node[font=\scriptsize, text=verdeOscuroUN, anchor=west] at ({\radio*cos(3*\ang)+0.05},1.95) {$\sin 3\theta$};
+    \node[font=\scriptsize, text=rojoUN, anchor=east] at ({\radio*cos(5*\ang)-0.05},1.5) {$\sin 5\theta$};
+    \draw (0.8,0) arc (0:\ang:0.8);
+    \node[font=\scriptsize] at (\ang/2:1.05) {$\theta$};
+    \draw (\ang:1.1) arc (\ang:3*\ang:1.1);
+    \node[font=\scriptsize] at (2*\ang:1.38) {$2\theta$};
+    \draw (3*\ang:1.35) arc (3*\ang:5*\ang:1.35);
+    \node[font=\scriptsize] at (4*\ang-5:1.62) {$2\theta$};
+    \node[font=\small] at (1.4,-0.95) {$N = 8$: se mide con $k = 2$};
+  \end{scope}
+  % ---------- derecha: N = 16 ----------
+  \begin{scope}[xshift=9.6cm]
+    \def\ang{14.4775}
+    \draw[->, grisOscuroUN] (-2.9,0) -- (4.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,3.9) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:140:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (3*\ang:\radio);
+    \draw[->, very thick, verdeOscuroUN] (0,0) -- (5*\ang:\radio);
+    \draw[->, very thick, rojoUN] (0,0) -- (7*\ang:\radio);
+    \draw[->, very thick, dashed, grisOscuroUN] (0,0) -- (9*\ang:\radio);
+    \node[font=\small, anchor=west] at (\ang:\radio+0.08) {$k = 0$};
+    \node[font=\small] at (3*\ang:\radio+0.55) {$k = 1$};
+    \node[font=\small] at (5*\ang:\radio+0.42) {$k = 2$};
+    \node[font=\small, text=rojoUN] at (7*\ang:\radio+0.42) {$k = 3$};
+    \node[font=\small, text=grisOscuroUN] at (9*\ang:\radio+0.55) {$k = 4$};
+    \draw (1.5,0) arc (0:\ang:1.5);
+    \node[font=\scriptsize] at (\ang/2:1.75) {$\theta$};
+    \draw (\ang:1.2) arc (\ang:3*\ang:1.2);
+    \node[font=\scriptsize] at (2*\ang:1.48) {$2\theta$};
+    \draw (3*\ang:0.9) arc (3*\ang:5*\ang:0.9);
+    \node[font=\scriptsize] at (4*\ang:1.18) {$2\theta$};
+    \node[font=\small] at (0.6,-0.95) {$N = 16$: se mide con $k = 3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{La flecha después de $k$ iteraciones. Izquierda: para $N = 8$,
+los ángulos son $\theta$, $3\theta$ y $5\theta$; la altura de cada flecha
+(línea punteada) es el seno de su ángulo, $0{,}35$; $0{,}88$ y $0{,}97$, y
+su cuadrado es la probabilidad de medir $w$: $0{,}125$; $0{,}781$ y
+$0{,}945$. Derecha: para $N = 16$,
+cada iteración avanza $2\theta \approx 29^\circ$; la flecha de $k = 3$ es
+la que queda más cerca de la vertical, y la de $k = 4$ (punteada) se aleja
+de ella por el otro lado, de modo que su altura es menor.}
+\label{fig:giros}
+\end{figure}
+
 \subsection*{Cuántas iteraciones hacen falta}
 
-La probabilidad~\eqref{eq:probabilidad}, $P_k = \sin^2((2k+1)\theta)$, vale
-$1$ cuando $(2k+1)\theta = \pi/2$, es decir, cuando
+La flecha empieza en el ángulo $\theta$ y la probabilidad de medir $w$
+vale $1$ cuando llega a la vertical. Se busca entonces el número de
+iteraciones $k$ para el que el ángulo $(2k+1)\theta$ queda lo más cerca
+posible de $\pi/2$:
 \[
-  k = \frac{\pi}{4\theta} - \frac{1}{2}.
+  (2k+1)\theta \approx \frac{\pi}{2}
+  \qquad \text{es decir,} \qquad
+  k \approx \frac{\pi}{4\theta} - \frac{1}{2}.
 \]
-Este número casi nunca es entero, así que se toma el entero más cercano.
-Con esa elección el ángulo final difiere de $\pi/2$ en $\theta$ como
-máximo, y por lo tanto $P_k \geq \cos^2\theta = 1 - \frac{1}{N}$. Cuando
-$N$ es grande, $\theta$ es pequeño y se puede aproximar
-$\theta \approx \sin\theta = 1/\sqrt{N}$, con lo que el número de
-iteraciones es aproximadamente $\frac{\pi}{4}\sqrt{N} - \frac{1}{2}$. Como
-el entero más cercano a $x - \frac{1}{2}$ es $\lfloor x \rfloor$, de ahí
-sale el valor~\eqref{eq:k}, $k = \lfloor \frac{\pi}{4}\sqrt{N} \rfloor$.
-Para los tamaños de este trabajo ($n = 2$ a $6$), este valor coincide con
-el entero más cercano a $\frac{\pi}{4\theta} - \frac{1}{2}$, que vale
-$1{,}00$; $1{,}67$; $2{,}61$; $3{,}92$ y $5{,}77$, de modo que para ellos se
-cumple $P_k \geq 1 - \frac{1}{N}$.
+Este número casi nunca es entero, y el número de iteraciones tiene que
+serlo, así que se toma el entero más cercano. Como el entero más cercano a
+$x - \frac{1}{2}$ es $\lfloor x \rfloor$, ese entero es
+$\bigl\lfloor \frac{\pi}{4\theta} \bigr\rfloor$.
+
+Falta escribirlo en términos de $N$, y para eso hay que despejar $\theta$
+de $\sin\theta = \frac{1}{\sqrt{N}}$. Cuando $N$ es grande, la altura
+$\frac{1}{\sqrt{N}}$ es pequeña, la flecha queda casi acostada y $\theta$
+es pequeño. Para un ángulo pequeño, el seno es casi igual al ángulo medido
+en radianes. La razón se ve en la Figura~\ref{fig:arco}: en un círculo de
+radio $1$, el ángulo en radianes es la longitud del arco que va desde el
+eje de $\ket{r}$ hasta la punta de la flecha, y el seno es la altura de
+esa punta. Con un ángulo grande el arco es bastante más largo que la
+altura, pero con un ángulo pequeño el arco es casi un segmento vertical y
+mide casi lo mismo que la altura. Con $N = 16$, por ejemplo, la altura es
+$\sin\theta = 0{,}25$ y el arco es $\theta \approx 0{,}2527$; con $N = 64$
+son $0{,}125$ y $0{,}1253$, y con $N = 1024$ son $0{,}03125$ y
+$0{,}03126$. Se puede entonces aproximar
+\[
+  \theta \approx \sin\theta = \frac{1}{\sqrt{N}},
+\]
+y al reemplazar $\theta$ por $\frac{1}{\sqrt{N}}$ en
+$\bigl\lfloor \frac{\pi}{4\theta} \bigr\rfloor$ se obtiene el
+valor~\eqref{eq:k},
+\[
+  k = \Bigl\lfloor \frac{\pi}{4} \sqrt{N} \Bigr\rfloor.
+\]
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=latex]
+  % ---------- izquierda: un ángulo grande ----------
+  \begin{scope}
+    \def\radio{3.2}
+    \def\ang{70}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (4.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,3.7) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:90:\radio);
+    \draw (0.6,0) arc (0:\ang:0.6);
+    \draw[->, very thick, grisOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[line width=2.2pt, verdeOscuroUN] (0:\radio) arc (0:\ang:\radio);
+    \draw[line width=2.2pt, rojoUN] ({\radio*cos(\ang)},0) -- (\ang:\radio);
+    \node[font=\small, text=verdeOscuroUN, anchor=west] at ($(\ang/2:\radio)+(0.12,0.1)$)
+         {arco: $1{,}22$};
+    \node[font=\small, text=rojoUN, anchor=west, align=left] at ({\radio*cos(\ang)+0.1},1.0)
+         {altura:\\$0{,}94$};
+    \node[font=\small] at (1.7,-0.95) {Ángulo grande ($70^\circ$)};
+  \end{scope}
+  % ---------- derecha: el ángulo de N = 16, ampliado ----------
+  \begin{scope}[xshift=6.3cm]
+    \def\radio{6.4}
+    \def\ang{14.4775}
+    \draw[->, grisOscuroUN] (-0.3,0) -- (7.0,0) node[right, font=\small] {$\ket{r}$};
+    \draw[->, grisOscuroUN] (0,-0.3) -- (0,2.4) node[above, font=\small] {$\ket{w}$};
+    \draw[grisClaroUN] (0:\radio) arc (0:17:\radio);
+    \draw (1.6,0) arc (0:\ang:1.6);
+    \node[font=\small] at (\ang/2:1.9) {$\theta$};
+    \draw[->, very thick, grisOscuroUN] (0,0) -- (\ang:\radio);
+    \draw[line width=2.2pt, verdeOscuroUN] (0:\radio) arc (0:\ang:\radio);
+    \draw[line width=2.2pt, rojoUN] ({\radio*cos(\ang)},0) -- (\ang:\radio);
+    \node[font=\small, text=rojoUN, anchor=east] at ({\radio*cos(\ang)-0.12},0.42)
+         {altura: $\sin\theta = 0{,}25$};
+    \node[font=\small, text=verdeOscuroUN, anchor=west] at (\radio+0.12,0.85)
+         {arco: $\theta \approx 0{,}2527$};
+    \node[font=\small] at (3.4,-0.95) {Ángulo pequeño: el de $N = 16$, ampliado};
+  \end{scope}
+\end{tikzpicture}
+\caption{En un círculo de radio $1$, el ángulo en radianes es la longitud
+del arco (verde) y el seno es la altura (roja). Izquierda: con un ángulo
+de $70^\circ$ el arco mide $1{,}22$ y la altura $0{,}94$. Derecha: con el
+ángulo $\theta$ de $N = 16$, dibujado a mayor escala, el arco mide
+$0{,}2527$ y la altura $0{,}25$. Cuando el ángulo es pequeño,
+$\theta \approx \sin\theta$.}
+\label{fig:arco}
+\end{figure}
+
+Con el entero más cercano a $\frac{\pi}{4\theta} - \frac{1}{2}$, el ángulo
+final difiere de $\pi/2$ en $\theta$ como máximo, y por lo tanto
+$P_k \geq \cos^2\theta = 1 - \frac{1}{N}$. Para los tamaños de este
+trabajo ($n = 2$ a $6$), el valor~\eqref{eq:k},
+$k = \lfloor \frac{\pi}{4}\sqrt{N} \rfloor$, coincide con ese entero más
+cercano, ya que $\frac{\pi}{4\theta} - \frac{1}{2}$ vale $1{,}00$;
+$1{,}67$; $2{,}61$; $3{,}92$ y $5{,}77$, de modo que para ellos se cumple
+$P_k \geq 1 - \frac{1}{N}$. El panel derecho de la
+Figura~\ref{fig:giros} muestra el caso $N = 16$, en el que
+$\frac{\pi}{4\theta} - \frac{1}{2} \approx 2{,}61$ y se usan $k = 3$
+iteraciones.
 
 En resumen, el algoritmo de Grover necesita cerca de
 $\frac{\pi}{4}\sqrt{N}$ consultas, mientras que la búsqueda clásica
@@ -209,16 +545,16 @@ consultas de Grover solo se duplican.
 
 \subsection*{Por qué no conviene hacer más iteraciones}
 
-Cuando el ángulo pasa de $\pi/2$, el estado sigue girando y se aleja de
-$\ket{w}$, de modo que la probabilidad de éxito baja. El panel izquierdo de
-la Figura~\ref{fig:iteraciones} muestra $P_k$ para $N = 16$. El máximo está
-en $k = 3$, con $P_3 \approx 0{,}961$; una iteración de más deja
-$P_4 \approx 0{,}582$, y con $k = 6$, el doble de las necesarias, la
-probabilidad es $0{,}020$, menor que la de adivinar al azar. Esta es una
-diferencia importante con la búsqueda clásica, en la que consultar más
-bóvedas nunca perjudica: en el algoritmo de Grover hay que detenerse en el
-momento correcto, y para saber cuál es hay que conocer $N$ y saber que hay
-exactamente una bóveda con la gema.
+Cuando el ángulo pasa de $\pi/2$, la flecha sigue girando y se aleja de
+$\ket{w}$, de modo que su altura baja y con ella la probabilidad de éxito.
+El panel izquierdo de la Figura~\ref{fig:iteraciones} muestra $P_k$ para
+$N = 16$. El primer máximo está en $k = 3$, con $P_3 \approx 0{,}961$; una
+iteración de más deja $P_4 \approx 0{,}582$, y con $k = 6$, el doble de las
+necesarias, la probabilidad es $0{,}020$, menor que la de adivinar al azar.
+Esta es una diferencia importante con la búsqueda clásica, en la que
+consultar más bóvedas nunca perjudica: en el algoritmo de Grover hay que
+detenerse en el momento correcto, y para saber cuál es hay que conocer $N$
+y saber que hay exactamente una bóveda con la gema.
 
 \begin{figure}[!htb]
 \centering
@@ -290,13 +626,15 @@ con probabilidades. En la búsqueda clásica, después de consultar $k$
 bóvedas distintas la probabilidad de haber encontrado la gema es $k/N$:
 cada consulta suma $1/N$ a la probabilidad. En el algoritmo de Grover,
 cada iteración suma $2\theta \approx 2/\sqrt{N}$ al ángulo. Mientras el
-ángulo es pequeño, el seno es aproximadamente igual al ángulo, de modo que
+ángulo es pequeño, el seno es aproximadamente igual al ángulo
+(Figura~\ref{fig:arco}), de modo que
 la amplitud de $\ket{w}$ después de $k$ iteraciones es cerca de
 $(2k+1)/\sqrt{N}$ y crece de manera proporcional a $k$. Como la
 probabilidad es el cuadrado de la amplitud, vale aproximadamente
 $(2k+1)^2/N$ y crece como $k^2$. Por eso bastan del orden de $\sqrt{N}$
-iteraciones para que la probabilidad sea cercana a $1$, mientras que
-sumando de a $1/N$ hacen falta del orden de $N$ consultas. El panel derecho
+iteraciones para que la probabilidad sea cercana a $1$, mientras que, si
+cada consulta suma solo $1/N$, hacen falta del orden de $N$ consultas. El
+panel derecho
 de la Figura~\ref{fig:iteraciones} compara los dos crecimientos para
 $N = 1024$: con $25$ consultas el algoritmo de Grover llega a una
 probabilidad de $0{,}999$, y la búsqueda clásica apenas a
@@ -308,9 +646,9 @@ amplitud puede ser negativa, y eso es lo que usa el oráculo para marcar la
 bóveda $w$ sin que la marca se note al medir. La segunda es la
 interferencia: al reflejar respecto al promedio, el difusor hace que las
 amplitudes de las bóvedas vacías se reduzcan y que la de $w$ se refuerce.
-Ninguna de las dos operaciones cambia mucho el estado por separado, pero
-repetidas $k$ veces lo llevan de $\ket{s}$ a un estado cercano a
-$\ket{w}$.
+Cada iteración gira la flecha solo un ángulo $2\theta$, que es pequeño
+cuando $N$ es grande, pero repetida $k$ veces la lleva de $\ket{s}$ a un
+estado cercano a $\ket{w}$.
 
 Por último, la mejora de $N$ a $\sqrt{N}$ consultas es la mayor posible.
 Bennett, Bernstein, Brassard y Vazirani demostraron que cualquier algoritmo

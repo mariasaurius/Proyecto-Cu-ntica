@@ -2,8 +2,8 @@ El algoritmo de Grover~\cite{grover96,nc} tiene tres partes: una preparación
 que pone todas las bóvedas con la misma amplitud, una operación que se
 repite varias veces y que en cada repetición hace una consulta al sensor, y
 la medición final. En esta sección se describe cada parte y el circuito
-completo. La explicación de por qué funciona y de cuántas repeticiones
-hacen falta se deja para la Sección~\ref{sec:ventaja}.
+completo. La explicación de cuántas repeticiones hacen falta y de por qué
+ese número es pequeño se deja para la Sección~\ref{sec:ventaja}.
 
 \subsection*{Preparación}
 
@@ -32,11 +32,205 @@ que al comienzo no se sabe nada sobre dónde está la gema. Por su parte, el
 qubit de respuesta se lleva a $\ket{-}$ aplicándole primero $X$ y después
 $H$, ya que $HX\ket{0} = H\ket{1} = \ket{-}$.
 
-\subsection*{El difusor}
+\subsection*{El difusor: reflejar respecto al promedio}
 
 Como se vio en la Sección~\ref{sec:problema}, la consulta al oráculo le
 cambia el signo a la amplitud de $w$, pero ese cambio no se nota al medir.
-La segunda operación del algoritmo es la que lo aprovecha.
+La segunda operación del algoritmo, el \emph{difusor}, es la que convierte
+esa marca en probabilidad. Lo que hace se ve mejor en el caso más pequeño,
+con $N = 4$ bóvedas y la gema en $w = 10$, que la
+Figura~\ref{fig:promedio} sigue paso a paso.
+
+Al comienzo las cuatro amplitudes valen $\frac{1}{2}$, de modo que cada
+bóveda tiene probabilidad $\bigl(\frac{1}{2}\bigr)^2 = \frac{1}{4}$ (paso 1).
+El oráculo cambia la amplitud de $w$ a $-\frac{1}{2}$ (paso 2). El
+promedio de las cuatro amplitudes es entonces
+\[
+  \mu = \frac{1}{4}\Bigl( \frac{1}{2} + \frac{1}{2} - \frac{1}{2} + \frac{1}{2} \Bigr)
+      = \frac{1}{4}.
+\]
+Lo que importa es la distancia de cada amplitud a ese promedio (paso 3).
+Las tres bóvedas vacías están $\frac{1}{4}$ por encima, y la de $w$ está
+$\frac{3}{4}$ por debajo: es la única que quedó lejos. El difusor le cambia
+el signo a cada una de esas distancias (paso 4). Las bóvedas vacías pasan
+de estar $\frac{1}{4}$ por encima del promedio a estar $\frac{1}{4}$ por
+debajo, es decir, quedan en $\frac{1}{4} - \frac{1}{4} = 0$. La de $w$
+pasa de estar $\frac{3}{4}$ por debajo a estar $\frac{3}{4}$ por encima, y
+queda en $\frac{1}{4} + \frac{3}{4} = 1$. Al medir se obtiene $w$ con
+probabilidad $1^2 = 1$.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=0.66cm, y=2.0cm, >=latex]
+  % ---- lo común a los cuatro pasos ----
+  \foreach \px/\tit in {0/{1. Todas iguales}, 6.2/{2. El oráculo marca},
+                        12.4/{3. El promedio}, 18.6/{4. El difusor refleja}}{
+    \begin{scope}[shift={(\px,0)}]
+      \draw[grisClaroUN] (-0.3,0) -- (3.9,0);
+      \node[font=\small, anchor=west] at (-0.4,1.45) {\tit};
+      \foreach \i/\e in {0/00, 1/01, 3/11}{
+        \node[font=\scriptsize\ttfamily, text=grisOscuroUN] at (\i+0.3,-0.8) {\e};
+      }
+      \node[font=\scriptsize\ttfamily, text=rojoUN] at (2.3,-0.8) {10};
+    \end{scope}
+  }
+  % ---- escala, a la izquierda del paso 1 ----
+  \draw[grisOscuroUN] (-0.7,-0.6) -- (-0.7,1.15);
+  \foreach \v/\e in {1/{$1$}, 0.5/{$\tfrac{1}{2}$}, 0/{$0$}, -0.5/{$-\tfrac{1}{2}$}}{
+    \draw[grisOscuroUN] (-0.82,\v) -- (-0.58,\v);
+    \node[font=\scriptsize, anchor=east, text=grisOscuroUN] at (-0.85,\v) {\e};
+  }
+  % ---- paso 1: todas en 1/2 ----
+  \foreach \i in {0,1,3}{ \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.6,0.5); }
+  \fill[rojoUN] (2,0) rectangle ++(0.6,0.5);
+  \draw[-latex, thick, grisOscuroUN] (4.3,0.55) -- node[above, font=\small]{$O_f$} (5.6,0.55);
+  % ---- paso 2: el oráculo cambia el signo de w ----
+  \begin{scope}[shift={(6.2,0)}]
+    \foreach \i in {0,1,3}{ \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.6,0.5); }
+    \fill[rojoUN] (2,0) rectangle ++(0.6,-0.5);
+    \node[font=\scriptsize, text=rojoUN] at (3.3,-0.38) {$-\tfrac{1}{2}$};
+  \end{scope}
+  % ---- paso 3: el promedio y la distancia de cada amplitud a él ----
+  \begin{scope}[shift={(12.4,0)}]
+    \foreach \i in {0,1,3}{ \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.6,0.5); }
+    \fill[rojoUN] (2,0) rectangle ++(0.6,-0.5);
+    \draw[dashed, thick, grisOscuroUN] (-0.3,0.25) -- (3.95,0.25);
+    \node[font=\scriptsize, anchor=east, text=grisOscuroUN] at (-0.35,0.25) {$\mu = \tfrac{1}{4}$};
+    \foreach \i in {0,1,3}{
+      \draw[->, thick] (\i+0.8,0.25) -- (\i+0.8,0.5);
+      \node[font=\scriptsize] at (\i+0.3,0.63) {$+\tfrac{1}{4}$};
+    }
+    \draw[->, thick, rojoUN] (2.8,0.25) -- (2.8,-0.5);
+    \node[font=\scriptsize, text=rojoUN] at (3.4,-0.3) {$-\tfrac{3}{4}$};
+  \end{scope}
+  \draw[-latex, thick, grisOscuroUN] (16.7,0.55) -- node[above, font=\small]{$D$} (18.0,0.55);
+  % ---- paso 4: el difusor cambia el signo de cada distancia ----
+  \begin{scope}[shift={(18.6,0)}]
+    \foreach \i in {0,1,3}{ \fill[verdeOscuroUN!70] (\i,-0.012) rectangle ++(0.6,0.024); }
+    \fill[rojoUN] (2,0) rectangle ++(0.6,1);
+    \draw[dashed, thick, grisOscuroUN] (-0.3,0.25) -- (3.95,0.25);
+    \node[font=\scriptsize, anchor=west, text=grisOscuroUN] at (4.0,0.25) {$\mu$};
+    \foreach \i in {0,1,3}{
+      \draw[->, thick] (\i+0.8,0.25) -- (\i+0.8,0);
+      \node[font=\scriptsize] at (\i+0.3,0.39) {$-\tfrac{1}{4}$};
+    }
+    \draw[->, thick, rojoUN] (2.8,0.25) -- (2.8,1);
+    \node[font=\scriptsize, text=rojoUN] at (3.45,0.72) {$+\tfrac{3}{4}$};
+    \node[font=\scriptsize, text=rojoUN] at (2.3,1.1) {$1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Una iteración con $N = 4$ bóvedas y la gema en $w = 10$, paso a
+paso. Cada barra es la amplitud de una bóveda; la de $w$ se dibuja en rojo
+solo para poder seguirla. La línea punteada es el promedio $\mu$ de las
+amplitudes y las flechas son la distancia de cada amplitud a ese promedio.
+El difusor le cambia el signo a cada distancia: las bóvedas vacías quedan
+en $0$ y la de $w$ queda en $1$.}
+\label{fig:promedio}
+\end{figure}
+
+La misma regla sirve para cualquier número de bóvedas. Si una amplitud
+vale $\alpha$ y el promedio es $\mu$, su distancia al promedio es
+$\alpha - \mu$, y al cambiarle el signo a esa distancia la amplitud queda
+en $\mu - (\alpha - \mu) = 2\mu - \alpha$: dos veces el promedio menos lo
+que había. Por eso se dice que el difusor refleja las amplitudes respecto a
+su promedio. La regla es igual para todas las bóvedas, de modo que el
+difusor no necesita saber cuál es $w$. Lo que distingue a la gema es que la
+marca del oráculo la dejó lejos del promedio, mientras que el promedio
+queda cerca de la mayoría, que son las bóvedas vacías.
+
+\subsection*{El difusor como una reflexión}
+
+Falta escribir esta operación como un operador que actúe sobre el estado
+completo. Para eso conviene mirar el estado como una flecha. El estado
+$\ket{s}$ es el que tiene todas las amplitudes iguales, y cualquier estado
+con todas las amplitudes iguales al promedio $\mu$ es un múltiplo de
+$\ket{s}$. Reflejar las amplitudes respecto a su promedio debería ser,
+entonces, lo mismo que reflejar la flecha respecto a la dirección de
+$\ket{s}$.
+
+Se dice que dos vectores $\ket{\phi}$ y $\ket{\psi}$, por ejemplo dos
+estados, son \emph{perpendiculares} cuando su producto interno es cero,
+$\braket{\phi}{\psi} = 0$. Sea $\ket{p} = \sum_x \alpha_x \ket{x}$ un
+estado con amplitudes reales, como el que deja el oráculo, y sea $\ket{A}$
+su reflejo respecto a la recta de $\ket{s}$, es decir, el estado que queda
+al otro lado de esa recta y a la misma distancia de ella, como en la
+Figura~\ref{fig:reflexion}. El segmento que une $\ket{p}$ con $\ket{A}$
+corta a la recta en ángulo recto, en un punto $M$ que está a la mitad del
+camino. Como $M$ está sobre la recta de $\ket{s}$, es un múltiplo de
+$\ket{s}$,
+\[
+  M = d\,\ket{s},
+\]
+para algún número $d$. El vector que va de $\ket{p}$ a $M$ es
+$\overrightarrow{pM} = M - \ket{p} = d\,\ket{s} - \ket{p}$, y es
+perpendicular a $\ket{s}$, así que su producto interno con $\ket{s}$ es
+cero:
+\[
+  \bra{s}\bigl( d\,\ket{s} - \ket{p} \bigr)
+  = d\,\braket{s}{s} - \braket{s}{p}
+  = d - \braket{s}{p} = 0.
+\]
+De ahí sale que $d = \braket{s}{p}$ y, por lo tanto,
+$M = \ket{s}\braket{s}{p}$. Para llegar a $\ket{A}$ se parte de $M$ y se
+avanza otra vez el mismo vector:
+\begin{equation}\label{eq:reflexion}
+  \ket{A} = M + \overrightarrow{pM} = 2M - \ket{p}
+          = 2\ket{s}\braket{s}{p} - \ket{p}
+          = \bigl( 2\ketbra{s}{s} - I \bigr)\ket{p},
+\end{equation}
+donde $I$ es el operador identidad. El operador que queda entre paréntesis
+no depende de $\ket{p}$: es el mismo para cualquier estado que se quiera
+reflejar.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=latex]
+  \def\radio{3.6}
+  \def\ang{20.705}
+  \coordinate (O) at (0,0);
+  \coordinate (S) at (\ang:\radio);
+  \coordinate (P) at (-\ang:\radio);
+  \coordinate (A) at (3*\ang:\radio);
+  \coordinate (M) at ($(O)!0.75!(S)$);
+  % la distancia d, de O a M, como una banda bajo la flecha
+  \draw[line width=5pt, verdeOscuroUN!28] (O) -- (M);
+  \node[font=\small, text=verdeOscuroUN] at ($(O)!0.5!(M)+(\ang+90:0.3)$) {$d$};
+  % recta de |s>
+  \draw[dotted, thick, verdeOscuroUN] (\ang+180:0.7) -- (\ang:4.6);
+  % ángulo recto en M
+  \draw[grisOscuroUN] ($(M)+(\ang+180:0.22)$) -- ($(M)+(\ang+180:0.22)+(\ang+90:0.22)$)
+       -- ($(M)+(\ang+90:0.22)$);
+  % las tres flechas
+  \draw[->, very thick, verdeOscuroUN] (O) -- (S);
+  \draw[->, very thick, grisOscuroUN] (O) -- (P);
+  \draw[->, very thick, rojoUN] (O) -- (A);
+  % de |p> a M y de M a |A>: el mismo vector dos veces
+  \draw[->, thick, dashed] (P) -- (M);
+  \draw[->, thick, dashed] (M) -- (A);
+  \node[font=\small, anchor=west] at ($(P)!0.45!(M)+(\ang:0.12)$) {$\overrightarrow{pM}$};
+  \node[font=\small, anchor=west] at ($(M)!0.6!(A)+(\ang:0.12)$) {$\overrightarrow{pM}$};
+  \fill (M) circle (1.7pt);
+  \node[font=\small] at ($(M)+(\ang:0.38)+(\ang+90:0.27)$) {$M$};
+  % nombres
+  \node[font=\small, text=verdeOscuroUN, anchor=west] at (\ang:4.65) {$\ket{s}$};
+  \node[font=\small, anchor=north west] at (P) {$\ket{p}$};
+  \node[font=\small, text=rojoUN, anchor=south west] at (A) {$\ket{A}$};
+  % la cuenta, renglón por renglón
+  \node[font=\small, anchor=west] at (6.0,2.75) {$M = d\,\ket{s}$};
+  \node[font=\small, anchor=west] at (6.0,1.95)
+       {$\overrightarrow{pM} = d\,\ket{s} - \ket{p}$ es perpendicular a $\ket{s}$};
+  \node[font=\small, anchor=west] at (6.0,1.15)
+       {$d = \braket{s}{p}$, \ \ $M = \ket{s}\braket{s}{p}$};
+  \node[font=\small, anchor=west] at (6.0,0.35)
+       {$\ket{A} = M + \overrightarrow{pM} = 2\ket{s}\braket{s}{p} - \ket{p}$};
+\end{tikzpicture}
+\caption{Reflexión del estado $\ket{p}$ respecto a la recta de $\ket{s}$
+(punteada). El punto $M$ está sobre esa recta, a una distancia $d$ del
+origen, y es el punto medio entre $\ket{p}$ y su reflejo $\ket{A}$. El
+vector $\overrightarrow{pM}$ es perpendicular a $\ket{s}$, y al avanzarlo
+dos veces desde $\ket{p}$ se llega a $\ket{A}$.}
+\label{fig:reflexion}
+\end{figure}
 
 \begin{definicion}[Difusor]
 El \emph{difusor} es el operador lineal $D : \C^N \to \C^N$ definido por
@@ -44,32 +238,32 @@ El \emph{difusor} es el operador lineal $D : \C^N \to \C^N$ definido por
   D = 2\ketbra{s}{s} - I,
 \end{equation}
 donde $\ket{s}$ es la superposición uniforme e $I$ es el operador
-identidad.
+identidad. Es la reflexión respecto a $\ket{s}$.
 \end{definicion}
 
-Para entender qué hace el difusor de~\eqref{eq:difusor},
-$D = 2\ketbra{s}{s} - I$, se aplica a un estado cualquiera
-$\ket{\psi} = \sum_x \alpha_x \ket{x}$. Sea
-$\mu = \frac{1}{N}\sum_x \alpha_x$ el promedio de las amplitudes. Como
-$\braket{s}{x} = \frac{1}{\sqrt{N}}$ para toda $x$, se tiene
-$\braket{s}{\psi} = \frac{1}{\sqrt{N}}\sum_x \alpha_x = \sqrt{N}\,\mu$, y
-entonces
+Esta reflexión es la misma reflexión respecto al promedio. Como
+$\braket{s}{x} = \frac{1}{\sqrt{N}}$ para toda bóveda $x$, se tiene
+$\braket{s}{p} = \frac{1}{\sqrt{N}}\sum_x \alpha_x = \sqrt{N}\,\mu$, donde
+$\mu = \frac{1}{N}\sum_x \alpha_x$ es el promedio de las amplitudes de
+$\ket{p}$. Entonces
 \[
-  2\ket{s}\braket{s}{\psi} = 2\sqrt{N}\,\mu\,\ket{s}
-  = 2\sqrt{N}\,\mu \cdot \frac{1}{\sqrt{N}} \sum_x \ket{x}
-  = \sum_x 2\mu \ket{x}.
+  M = \ket{s}\braket{s}{p}
+    = \sqrt{N}\,\mu \cdot \frac{1}{\sqrt{N}} \sum_x \ket{x}
+    = \sum_x \mu \ket{x},
 \]
-Restando $\ket{\psi}$ se obtiene
+es decir, $M$ es el vector que tiene el promedio $\mu$ en todas las
+bóvedas. Al reemplazar en~\eqref{eq:reflexion},
+$\ket{A} = 2M - \ket{p}$, se obtiene
 \begin{equation}\label{eq:promedio-amplitudes}
-  D\ket{\psi} = \sum_{x} \bigl( 2\mu - \alpha_x \bigr) \ket{x}.
+  D\ket{p} = \sum_{x} \bigl( 2\mu - \alpha_x \bigr) \ket{x}.
 \end{equation}
-Según~\eqref{eq:promedio-amplitudes},
-$D\ket{\psi} = \sum_x (2\mu - \alpha_x)\ket{x}$, cada amplitud $\alpha_x$
-pasa a ser $2\mu - \alpha_x = \mu + (\mu - \alpha_x)$. Es decir, una
-amplitud que estaba cierta cantidad por debajo del promedio queda esa misma
-cantidad por encima, y al revés. Por eso se dice que el difusor refleja las
-amplitudes respecto a su promedio. Además, $D$ es unitario: es su propio
-adjunto y, usando que $\braket{s}{s} = 1$,
+La ecuación~\eqref{eq:promedio-amplitudes},
+$D\ket{p} = \sum_x (2\mu - \alpha_x)\ket{x}$, dice que el difusor
+$D = 2\ketbra{s}{s} - I$ cambia cada amplitud $\alpha_x$ por
+$2\mu - \alpha_x$, que es la regla de las barras.
+Además, $D$ es unitario. Una reflexión no cambia el largo de ninguna
+flecha, y al aplicarla dos veces la flecha vuelve a donde estaba. Con la
+fórmula, $D$ es su propio adjunto y, usando que $\braket{s}{s} = 1$,
 \[
   DD = 4\ket{s}\braket{s}{s}\bra{s} - 4\ketbra{s}{s} + I = I.
 \]
@@ -77,91 +271,126 @@ adjunto y, usando que $\braket{s}{s} = 1$,
 \subsection*{Una iteración}
 
 Una \emph{iteración de Grover} consiste en aplicar primero el oráculo de
-fase $O_f$ y después el difusor $D$. La
-Figura~\ref{fig:iteracion} muestra la primera iteración para $n = 3$ y
-$w = 101$. Al comienzo todas las amplitudes valen $\frac{1}{\sqrt{8}}$.
-El oráculo cambia la de $w$ a $-\frac{1}{\sqrt{8}}$, con lo que el promedio
-baja un poco:
+fase $O_f$ y después el difusor $D$. La Figura~\ref{fig:iteracion} muestra
+las dos primeras iteraciones para $n = 3$ y $w = 101$. Para que los
+números sean sencillos, las amplitudes se miden en unidades de
+$\frac{1}{\sqrt{8}}$, que es la amplitud inicial de cada bóveda: una
+amplitud de $a$ unidades corresponde a una probabilidad de $a^2/8$.
+
+Al comienzo las ocho amplitudes valen $1$. En la primera iteración, el
+oráculo cambia la de $w$ a $-1$, con lo que el promedio baja un poco:
 \[
-  \mu = \frac{1}{8}\Bigl( 7 \cdot \frac{1}{\sqrt{8}} - \frac{1}{\sqrt{8}} \Bigr)
-  = \frac{3}{4} \cdot \frac{1}{\sqrt{8}}.
+  \mu = \frac{1}{8}\bigl( 7 \cdot 1 - 1 \bigr) = \frac{3}{4}.
 \]
-Al reflejar respecto a este promedio, las siete bóvedas vacías, que
-estaban apenas por encima de $\mu$, quedan apenas por debajo, y la de $w$,
-que estaba muy por debajo, queda muy por encima:
+Las siete bóvedas vacías quedan $\frac{1}{4}$ por encima de ese promedio y
+la de $w$ queda $\frac{7}{4}$ por debajo. El difusor les cambia el signo a
+esas distancias: las vacías quedan en
+$\frac{3}{4} - \frac{1}{4} = \frac{1}{2}$ y la de $w$ en
+$\frac{3}{4} + \frac{7}{4} = \frac{5}{2}$. La probabilidad de medir $w$
+pasa de $\frac{1}{8}$ a
+$\bigl(\frac{5}{2}\bigr)^2 \cdot \frac{1}{8} = \frac{25}{32} \approx 0{,}78$.
+
+En la segunda iteración, el oráculo cambia la amplitud de $w$ de
+$\frac{5}{2}$ a $-\frac{5}{2}$, y el promedio es
 \[
-  2\mu - \frac{1}{\sqrt{8}} = \frac{1}{2} \cdot \frac{1}{\sqrt{8}},
-  \qquad
-  2\mu + \frac{1}{\sqrt{8}} = \frac{5}{2} \cdot \frac{1}{\sqrt{8}}.
+  \mu = \frac{1}{8}\Bigl( 7 \cdot \frac{1}{2} - \frac{5}{2} \Bigr) = \frac{1}{8}.
 \]
-Después de una sola iteración, la probabilidad de medir $w$ pasa de
-$\frac{1}{8}$ a $\bigl(\frac{5}{2}\bigr)^2 \cdot \frac{1}{8} = \frac{25}{32} \approx 0{,}78$.
-Repitiendo el mismo cálculo, una segunda iteración deja la amplitud de $w$
-en $\frac{11}{4} \cdot \frac{1}{\sqrt{8}}$ y la probabilidad en
-$\frac{121}{128} \approx 0{,}945$.
+Las vacías están $\frac{3}{8}$ por encima y la de $w$ está $\frac{21}{8}$
+por debajo, de modo que el difusor deja las vacías en
+$\frac{1}{8} - \frac{3}{8} = -\frac{1}{4}$ y la de $w$ en
+$\frac{1}{8} + \frac{21}{8} = \frac{11}{4}$. La probabilidad de medir $w$
+es ahora
+$\bigl(\frac{11}{4}\bigr)^2 \cdot \frac{1}{8} = \frac{121}{128} \approx 0{,}945$,
+y cada bóveda vacía queda con probabilidad
+$\bigl(\frac{1}{4}\bigr)^2 \cdot \frac{1}{8} = \frac{1}{128}$. Una tercera
+iteración no mejoraría el resultado: con el mismo cálculo, la amplitud de
+$w$ bajaría a $\frac{13}{8}$ y la probabilidad de medirla a
+$\frac{169}{512} \approx 0{,}33$. La razón se explica en la
+Sección~\ref{sec:ventaja}.
 
 \begin{figure}[!htb]
 \centering
-\begin{tikzpicture}[x=0.42cm, y=1.9cm]
-  % --- |s> ---
-  \begin{scope}
-    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
-    \foreach \i in {0,...,7}{
-      \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
-    }
-    \node[font=\small, anchor=west] at (-0.4,1.1) {Estado $\ket{s}$};
-    \node[font=\scriptsize, text=rojoUN] at (5.35,-0.12) {$w$};
+\begin{tikzpicture}[x=0.46cm, y=0.6cm, >=latex]
+  % Un panel: #1, #2 = posición; #3 = amplitud de las vacías; #4 = amplitud de w; #5 = título
+  \def\panelbarras#1#2#3#4#5{%
+    \begin{scope}[shift={(#1,#2)}]
+      \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
+      \foreach \i in {0,1,2,3,4,6,7}{ \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,#3); }
+      \fill[rojoUN] (5,0) rectangle ++(0.7,#4);
+      \node[font=\small, anchor=west] at (-0.4,4.0) {#5};
+    \end{scope}}
+  % ---------------- primera iteración ----------------
+  \node[rotate=90, font=\small] at (-2.0,1.0) {Primera iteración};
+  \panelbarras{0}{0}{1}{1}{Antes: estado $\ket{s}$}
+  \node[font=\scriptsize, text=grisOscuroUN] at (2.35,1.5) {todas valen $1$};
+  \node[font=\scriptsize, text=rojoUN] at (5.35,-0.5) {$w$};
+  \draw[-latex, thick, grisOscuroUN] (8.9,2.3) -- node[above, font=\small]{$O_f$} (11.5,2.3);
+  \panelbarras{12.4}{0}{1}{-1}{Después de $O_f$}
+  \begin{scope}[shift={(12.4,0)}]
+    \draw[dashed, thick, grisOscuroUN] (-0.4,0.75) -- (8.1,0.75);
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=west] at (8.15,0.75) {$\mu = \tfrac{3}{4}$};
+    \node[font=\scriptsize, text=rojoUN, anchor=west] at (5.8,-0.75) {$-1$};
   \end{scope}
-  % --- flecha ---
-  \draw[-latex, thick, grisOscuroUN] (8.9,0.2) -- node[above, font=\small]{$O_f$} (11.1,0.2);
-  % --- después del oráculo ---
-  \begin{scope}[xshift=5.2cm]
-    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
-    \foreach \i in {0,...,7}{
-      \ifnum\i=5
-        \fill[rojoUN] (\i,0) rectangle ++(0.7,-0.354);
-      \else
-        \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.354);
-      \fi
-    }
-    \draw[dashed, grisOscuroUN] (-0.4,0.265) -- (8.1,0.265);
-    \node[font=\scriptsize, text=grisOscuroUN, anchor=south east] at (8.3,0.36) {promedio $\mu$};
-    \node[font=\small, anchor=west] at (-0.4,1.1) {Después de $O_f$};
+  \draw[-latex, thick, grisOscuroUN] (21.3,2.3) -- node[above, font=\small]{$D$} (23.9,2.3);
+  \panelbarras{24.8}{0}{0.5}{2.5}{Después de $D$}
+  \begin{scope}[shift={(24.8,0)}]
+    \draw[dashed, thick, grisOscuroUN] (-0.4,0.75) -- (8.1,0.75);
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=west] at (8.15,0.75) {$\mu$};
+    \node[font=\scriptsize, text=rojoUN] at (5.35,3.05) {$\tfrac{5}{2}$};
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=east] at (-0.45,0.25) {$\tfrac{1}{2}$};
+    \node[font=\scriptsize, anchor=west] at (-0.4,-0.9) {medir $w$: $\tfrac{25}{32} \approx 78\%$};
   \end{scope}
-  % --- flecha ---
-  \draw[-latex, thick, grisOscuroUN] (21.3,0.2) -- node[above, font=\small]{$D$} (23.5,0.2);
-  % --- después del difusor ---
-  \begin{scope}[xshift=10.4cm]
-    \draw[grisClaroUN] (-0.4,0) -- (8.1,0);
-    \foreach \i in {0,...,7}{
-      \ifnum\i=5
-        \fill[rojoUN] (\i,0) rectangle ++(0.7,0.884);
-      \else
-        \fill[verdeOscuroUN!70] (\i,0) rectangle ++(0.7,0.177);
-      \fi
-    }
-    \draw[dashed, grisOscuroUN] (-0.4,0.265) -- (8.1,0.265);
-    \node[font=\small, anchor=west] at (-0.4,1.1) {Después de $D$};
-    \node[font=\scriptsize, text=rojoUN] at (5.35,-0.12) {$w$};
+  % ---------------- segunda iteración ----------------
+  \node[rotate=90, font=\small] at (-2.0,-7.4) {Segunda iteración};
+  \panelbarras{0}{-7.8}{0.5}{2.5}{Antes}
+  \begin{scope}[shift={(0,-7.8)}]
+    \node[font=\scriptsize, text=rojoUN] at (5.35,3.05) {$\tfrac{5}{2}$};
+    \node[font=\scriptsize, text=grisOscuroUN] at (1.85,1.05) {$\tfrac{1}{2}$};
+  \end{scope}
+  \draw[-latex, thick, grisOscuroUN] (8.9,-5.5) -- node[above, font=\small]{$O_f$} (11.5,-5.5);
+  \panelbarras{12.4}{-7.8}{0.5}{-2.5}{Después de $O_f$}
+  \begin{scope}[shift={(12.4,-7.8)}]
+    \draw[dashed, thick, grisOscuroUN] (-0.4,0.125) -- (8.1,0.125);
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=west] at (8.15,0.125) {$\mu = \tfrac{1}{8}$};
+    \node[font=\scriptsize, text=rojoUN, anchor=west] at (5.8,-2.0) {$-\tfrac{5}{2}$};
+  \end{scope}
+  \draw[-latex, thick, grisOscuroUN] (21.3,-5.5) -- node[above, font=\small]{$D$} (23.9,-5.5);
+  \panelbarras{24.8}{-7.8}{-0.25}{2.75}{Después de $D$}
+  \begin{scope}[shift={(24.8,-7.8)}]
+    \draw[dashed, thick, grisOscuroUN] (-0.4,0.125) -- (8.1,0.125);
+    \node[font=\scriptsize, text=grisOscuroUN, anchor=west] at (8.15,0.125) {$\mu$};
+    \node[font=\scriptsize, text=rojoUN] at (5.35,3.3) {$\tfrac{11}{4}$};
+    \node[font=\scriptsize, text=grisOscuroUN] at (1.85,-0.85) {$-\tfrac{1}{4}$};
+    \node[font=\scriptsize, anchor=west] at (-0.4,-1.75) {medir $w$: $\tfrac{121}{128} \approx 94{,}5\%$};
   \end{scope}
 \end{tikzpicture}
-\caption{Amplitudes de las ocho bóvedas durante la primera iteración de
-Grover, para $n = 3$ y $w = 101$. El oráculo cambia el signo de la amplitud
-de $w$ y el difusor refleja todas las amplitudes respecto al promedio
-$\mu$ (línea punteada).}
+\caption{Amplitudes de las ocho bóvedas durante las dos primeras
+iteraciones de Grover, para $n = 3$ y $w = 101$, en unidades de
+$\frac{1}{\sqrt{8}}$. En cada iteración, el oráculo cambia el signo de la
+amplitud de $w$ (en rojo) y el difusor refleja todas las amplitudes
+respecto al promedio $\mu$ (línea punteada).}
 \label{fig:iteracion}
 \end{figure}
 
 \subsection*{El circuito completo}
 
-En el circuito, el oráculo de fase se realiza con la puerta $U_f$ de la
-Sección~\ref{sec:oraculo} y el qubit de respuesta en $\ket{-}$, ya que
-$U_f\bigl(\ket{\psi}\ket{-}\bigr) = \bigl(O_f\ket{\psi}\bigr)\ket{-}$. El
-circuito, que se muestra en la Figura~\ref{fig:circuito}, parte de todos
-los qubits en $\ket{0}$, hace la preparación, repite $k$ veces la pareja
-formada por $U_f$ y $D$, y al final mide los $n$ qubits de la bóveda. El
-qubit de respuesta no se mide. Como cada iteración contiene una sola
-puerta $U_f$, el algoritmo hace exactamente $k$ consultas.
+En las cuentas de esta sección aparece el oráculo de fase $O_f$, que actúa
+sobre los $n$ qubits de la bóveda, y en el circuito aparece la puerta de
+consulta $U_f$, que actúa sobre $n + 1$ qubits. No son dos consultas
+distintas. Como se mostró en la Sección~\ref{sec:oraculo}
+(Figura~\ref{fig:uf-of}), cuando el qubit de respuesta está en $\ket{-}$,
+aplicar la puerta $U_f$ tiene sobre los qubits de la bóveda exactamente el
+efecto de $O_f$, y el qubit de respuesta queda como estaba:
+$U_f\bigl(\ket{\psi}\ket{-}\bigr) = \bigl(O_f\ket{\psi}\bigr)\ket{-}$. La
+puerta $U_f$ es lo que se construye con compuertas y lo que se pone en el
+circuito; $O_f$ es la forma corta de escribir lo que esa puerta les hace a
+las amplitudes.
+
+El circuito, que se muestra en la Figura~\ref{fig:circuito}, parte de
+todos los qubits en $\ket{0}$, hace la preparación, repite $k$ veces la
+pareja formada por $U_f$ y $D$, y al final mide los $n$ qubits de la
+bóveda. El qubit de respuesta no se mide. Como cada iteración contiene una
+sola puerta $U_f$, el algoritmo hace exactamente $k$ consultas.
 
 \begin{figure}[!htb]
 \centering
@@ -219,13 +448,9 @@ iteraciones, el estado es $\bigl((D\,O_f)^k\ket{s}\bigr)\ket{-}$, y al
 medir los qubits de la bóveda se obtiene una cadena de $n$ bits que se
 toma como respuesta.
 
-El caso más sencillo es $n = 2$ con $k = 1$. En $\ket{\psi_1}$ las cuatro
-amplitudes valen $\frac{1}{2}$. Después de la consulta, la de $w$ vale
-$-\frac{1}{2}$ y el promedio es
-$\mu = \frac{1}{4}\bigl(3 \cdot \frac{1}{2} - \frac{1}{2}\bigr) = \frac{1}{4}$.
-El difusor deja las tres bóvedas vacías con amplitud
-$2 \cdot \frac{1}{4} - \frac{1}{2} = 0$ y la de $w$ con amplitud
-$2 \cdot \frac{1}{4} + \frac{1}{2} = 1$. Es decir,
+El caso más sencillo es $n = 2$ con $k = 1$, que es el ejemplo de la
+Figura~\ref{fig:promedio}: después de una sola iteración las tres bóvedas
+vacías quedan con amplitud $0$ y la de $w$ con amplitud $1$. Es decir,
 $\ket{\psi_3} = \ket{w}\ket{-}$, y la medición da $w$ con probabilidad $1$
 usando una sola consulta, mientras que la búsqueda clásica necesita hasta
 $3$.
@@ -245,22 +470,60 @@ $H^{\otimes n} H^{\otimes n} = I$, el difusor se puede escribir como
   D = 2\ketbra{s}{s} - I
     = H^{\otimes n} \bigl( 2\ketbra{0 \cdots 0}{0 \cdots 0} - I \bigr) H^{\otimes n}.
 \]
-El operador del centro deja igual a $\ket{0 \cdots 0}$ y le cambia el signo
-a todos los demás estados de la base. En el circuito se usa el operador
-contrario, que le cambia el signo solo a $\ket{0 \cdots 0}$, porque es más
-fácil de construir. Se aplica $X$ a todos los qubits, con lo que
-$\ket{0 \cdots 0}$ pasa a $\ket{1 \cdots 1}$, luego una compuerta $Z$
-multicontrolada, que le cambia el signo únicamente a $\ket{1 \cdots 1}$, y
-otra vez $X$ a todos los qubits. La compuerta $Z$ de un qubit es la que
-deja igual a $\ket{0}$ y le cambia el signo a $\ket{1}$. La $Z$ multicontrolada se obtiene a su
-vez de una $X$ multicontrolada poniendo una $H$ antes y otra después en el
-qubit objetivo, ya que $HXH = Z$. El circuito completo realiza $-D$ en
-lugar de $D$, pero la diferencia es un signo que multiplica a todo el
-estado, es decir, una fase global, y no cambia ninguna probabilidad de
-medición. En el código esta construcción está en la función
-\texttt{difusor(n)}, que devuelve una puerta con la etiqueta \texttt{D}.
-Hay que notar que el difusor no depende de $w$: toda la información sobre
-la gema entra al circuito a través de $U_f$.
+El operador del centro deja igual a $\ket{0 \cdots 0}$ y les cambia el signo
+a todos los demás estados de la base: es la reflexión respecto a
+$\ket{0 \cdots 0}$. Las compuertas $H$ de los lados la convierten en la
+reflexión respecto a $\ket{s}$, porque cambian $\ket{s}$ por
+$\ket{0 \cdots 0}$ antes de reflejar y lo devuelven después. En el
+circuito se usa el operador con el signo opuesto,
+$I - 2\ketbra{0 \cdots 0}{0 \cdots 0}$, que le cambia el signo solo a
+$\ket{0 \cdots 0}$, porque es más fácil de construir. Se aplica $X$ a
+todos los qubits, con lo que $\ket{0 \cdots 0}$ pasa a $\ket{1 \cdots 1}$,
+luego una compuerta $Z$ multicontrolada, que le cambia el signo únicamente
+a $\ket{1 \cdots 1}$, y otra vez $X$ a todos los qubits. La compuerta $Z$
+de un qubit es la que deja igual a $\ket{0}$ y le cambia el signo a
+$\ket{1}$. La $Z$ multicontrolada se obtiene a su vez de una $X$
+multicontrolada poniendo una $H$ antes y otra después en el qubit
+objetivo, ya que $HXH = Z$. La Figura~\ref{fig:difusor-circuito} muestra el
+circuito para $n = 3$.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.85cm,
+    compuerta/.style={draw=grisOscuroUN, fill=white, minimum size=6.5mm,
+                      inner sep=1pt, font=\small}]
+  \foreach \y in {0,1,2}{
+    \draw[grisOscuroUN] (0,-\y) -- (7.4,-\y);
+    \node[anchor=east, font=\small] at (-0.1,-\y) {$q_\y$};
+    \node[compuerta] at (0.9,-\y) {$H$};
+    \node[compuerta] at (2.3,-\y) {$X$};
+    \node[compuerta] at (5.1,-\y) {$X$};
+    \node[compuerta] at (6.5,-\y) {$H$};
+  }
+  % Z multicontrolada
+  \draw[verdeOscuroUN, thick] (3.7,0) -- (3.7,-2);
+  \foreach \y in {0,1,2}{ \fill[verdeOscuroUN] (3.7,-\y) circle (2.4pt); }
+  % llaves
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, grisOscuroUN]
+       (0.45,-2.6) -- node[below=6pt, font=\small, text=black]{$H^{\otimes n}$} (1.35,-2.6);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, grisOscuroUN]
+       (1.85,-2.6) -- node[below=6pt, font=\small, text=black]{cambia el signo de $\ket{0 \cdots 0}$} (5.55,-2.6);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, grisOscuroUN]
+       (6.05,-2.6) -- node[below=6pt, font=\small, text=black]{$H^{\otimes n}$} (6.95,-2.6);
+\end{tikzpicture}
+\caption{Circuito del difusor para $n = 3$. Los tres puntos unidos son la
+compuerta $Z$ multicontrolada, que le cambia el signo solo a
+$\ket{111}$.}
+\label{fig:difusor-circuito}
+\end{figure}
+
+El circuito de la Figura~\ref{fig:difusor-circuito} realiza $-D$ en lugar
+de $D$, pero la diferencia es
+un signo que multiplica a todo el estado, es decir, una fase global, y no
+cambia ninguna probabilidad de medición. En el código esta construcción
+está en la función \texttt{difusor(n)}, que devuelve una puerta con la
+etiqueta \texttt{D}. Hay que notar que el difusor no depende de $w$: toda
+la información sobre la gema entra al circuito a través de $U_f$.
 
 \subsection*{Número de iteraciones}
 

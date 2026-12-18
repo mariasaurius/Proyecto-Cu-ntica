@@ -19,14 +19,12 @@ criterio de éxito del $50\%$ solo se cumplió hasta $n = 3$, un tamaño menos
 de lo que predecía el ensayo con ruido simulado. Lo que limita al algoritmo
 no es el número de consultas, que apenas pasa de $1$ a $6$, sino el tamaño
 del circuito después de transpilarlo, que pasa de $7$ a $2090$ compuertas
-\texttt{cz}. En el mismo dispositivo, un circuito corto de
-Bernstein--Vazirani, con $3$ compuertas \texttt{cz} y el mismo número de
-qubits, encontró su cadena en el $85{,}4\%$ de los disparos con $n = 6$.
+\texttt{cz}.
 Tampoco hay ventaja en tiempo de reloj para estos tamaños: una
 búsqueda clásica en Python dura menos que un disparo del circuito, y el
 algoritmo cuántico solo compensa cuando cada consulta es costosa: más de
-unos pocos microsegundos con $n = 2$ y $n = 3$, y decenas o cientos de
-microsegundos desde $n = 4$, donde la fracción de aciertos es baja.
+unos pocos microsegundos frente a un solo disparo, y más aún cuando la
+fracción de aciertos es baja y el circuito tiene que repetirse.
 
 La ventaja del algoritmo de Grover es real, pero es una ventaja en número
 de consultas, es cuadrática y depende de ejecutar sin errores un circuito

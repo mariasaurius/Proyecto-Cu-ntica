@@ -105,6 +105,31 @@ class E01_Historia(Scene):
         self.play(FadeIn(reglas, shift=UP * 0.2))
         self.wait(2)
 
+        # El mismo problema, escrito formalmente
+        self.play(*[FadeOut(m) for m in self.mobjects])
+        cab = titulo("Búsqueda no estructurada")
+        objetivo = VGroup(texto("Objetivo: encontrar x tal que", 30), MathTex(r"f(x)=1", font_size=44)).arrange(RIGHT, buff=0.2)
+        filas = VGroup(
+            VGroup(texto("Una colección de N elementos, sin ningún orden que ayude", 30),
+                   texto("las 8 bóvedas: N = 8", 24, GRIS)),
+            VGroup(MathTex(r"f:\{0,1\}^n\to\{0,1\}", font_size=46),
+                   texto("el sensor: recibe una bóveda (n = 3 bits) y responde 1 o 0", 24, GRIS)),
+            VGroup(objetivo, texto("la bóveda de la gema, que se llama w", 24, GRIS)))
+        for f in filas:
+            f.arrange(DOWN, buff=0.14)
+        filas.arrange(DOWN, buff=0.5).move_to(UP * 0.75)
+        nota = VGroup(texto("No estructurada: f es arbitraria.", 30, AMARILLO),
+                      texto("No promete ningún patrón que haga fácil encontrar la solución.", 28)).arrange(DOWN, buff=0.16)
+        nota.move_to(DOWN * 2.75)
+        marco = SurroundingRectangle(nota, color=AMARILLO, buff=0.25, corner_radius=0.12, stroke_width=3)
+        self.play(FadeIn(cab))
+        for f in filas:
+            self.play(FadeIn(f[0], shift=UP * 0.15), run_time=0.8)
+            self.play(FadeIn(f[1]), run_time=0.5)
+            self.wait(0.8)
+        self.play(Create(marco), FadeIn(nota))
+        self.wait(2)
+
 
 class E02_Clasica(Scene):
     """Por qué la búsqueda clásica cuesta N - 1 en el peor caso y cerca de N/2 en promedio."""
@@ -281,7 +306,99 @@ class E04_Oraculo(Scene):
         self.wait(2)
 
 
-class E05_Kets(Scene):
+class E05_Circuito(Scene):
+    """El circuito completo de Grover y qué hace cada parte."""
+
+    def construct(self):
+        self.add(titulo("El circuito de Grover"))
+        ys = [1.5, 0.7, -0.1, -1.1]                  # tres cables para la bóveda y uno para la respuesta
+        cables = VGroup(*[Line([-5.7, y, 0], [5.3, y, 0], color=GRIS, stroke_width=3) for y in ys])
+        ceros = VGroup(*[MathTex(r"|0\rangle", font_size=36).move_to([-6.25, y, 0]) for y in ys])
+
+        def puerta(letra, x, y, color=BLANCO):
+            c = Square(0.6, color=color, stroke_width=3, fill_color=FONDO, fill_opacity=1)
+            return VGroup(c, MathTex(letra, font_size=34, color=color)).move_to([x, y, 0])
+
+        def bloque(tex, x, ancho, ini, fin, color, tam=46):
+            c = RoundedRectangle(corner_radius=0.1, width=ancho, height=ys[ini] - ys[fin] + 0.8, color=color,
+                                 stroke_width=4, fill_color=FONDO, fill_opacity=1).move_to([x, (ys[ini] + ys[fin]) / 2, 0])
+            m = MathTex(tex, font_size=tam, color=color).move_to(c)
+            if m.width > ancho - 0.25:
+                m.scale_to_fit_width(ancho - 0.25)
+            return VGroup(c, m)
+
+        def medidor(x, y):
+            c = Square(0.6, color=BLANCO, stroke_width=3, fill_color=FONDO, fill_opacity=1)
+            arco = Arc(radius=0.18, start_angle=0, angle=PI, color=BLANCO, stroke_width=3).shift(DOWN * 0.1)
+            aguja = Line(DOWN * 0.1, UP * 0.17 + RIGHT * 0.15, color=BLANCO, stroke_width=3)
+            return VGroup(c, arco, aguja).move_to([x, y, 0])
+
+        def rotulo(t, x, y, color=BLANCO, tam=24):
+            r = texto(t, tam, color)
+            return VGroup(BackgroundRectangle(r, color=FONDO, fill_opacity=1, buff=0.08), r).move_to([x, y, 0])
+
+        hs = VGroup(*[puerta("H", -4.4, y) for y in ys[:3]])
+        resp = VGroup(puerta("X", -5.1, ys[3]), puerta("H", -4.4, ys[3]))
+        uf = bloque("U_f", -2.7, 1.3, 0, 3, AZUL)
+        d = bloque("D", 0.6, 1.3, 0, 2, VERDE)
+        med = VGroup(*[medidor(4.5, y) for y in ys[:3]])
+
+        # Qué guarda cada cable
+        que = VGroup(rotulo("la bóveda x: 3 qubits", 0, ys[1]), rotulo("la respuesta: 1 qubit", 0, ys[3]))
+        self.play(Create(cables), FadeIn(ceros))
+        self.play(FadeIn(que))
+        self.wait(1.5)
+        self.play(FadeOut(que))
+
+        # Todo el circuito de una vez
+        frase = texto("Este es todo el algoritmo. Ahora, parte por parte.", 30).move_to([0, -3.25, 0])
+        self.play(LaggedStart(FadeIn(resp), FadeIn(hs), FadeIn(uf), FadeIn(d), FadeIn(med), lag_ratio=0.35), run_time=2.5)
+        self.play(FadeIn(frase))
+        self.wait(1.5)
+
+        def paso(grupo, t, color, nombre=None, sub=None, x=0, espera=2.0):
+            nonlocal frase
+            marco = SurroundingRectangle(grupo, color=AMARILLO, buff=0.12, stroke_width=4)
+            nueva = texto(t, 30, color).move_to([0, -3.25, 0])
+            self.play(Create(marco), FadeOut(frase), FadeIn(nueva), run_time=0.8)
+            frase = nueva
+            self.wait(espera)
+            fijos = [] if nombre is None else [FadeIn(VGroup(texto(nombre, 24, color).move_to([x, -1.95, 0]),
+                                                             texto(sub, 21, GRIS).move_to([x, -2.33, 0])))]
+            self.play(FadeOut(marco), *fijos, run_time=0.6)
+
+        paso(hs, "H en cada qubit: las 8 bóvedas quedan con la misma amplitud", BLANCO, "superposición", "todas iguales", -4.9)
+        paso(resp, "X y H: el qubit de respuesta queda en el estado menos", BLANCO, espera=1.5)
+        paso(uf, "El oráculo marca la gema con un signo menos: 1 consulta", AZUL, "oráculo", "marca la gema", -2.7)
+        paso(d, "El difusor refleja las amplitudes respecto al promedio", VERDE, "difusor", "hace crecer la gema", 0.6)
+
+        # El difusor por dentro
+        dentro = VGroup(VGroup(*[puerta("H", -1.2, y, VERDE) for y in ys[:3]]),
+                        bloque(r"2|000\rangle\langle 000|-I", 0.6, 2.3, 0, 2, VERDE, 30),
+                        VGroup(*[puerta("H", 2.4, y, VERDE) for y in ys[:3]]))
+        nueva = texto("Por dentro: H, cambiar el signo de todo menos 000, y H otra vez", 30, VERDE).move_to([0, -3.25, 0])
+        self.play(FadeOut(d), FadeIn(dentro[1]), FadeIn(dentro[0], shift=LEFT * 0.4), FadeIn(dentro[2], shift=RIGHT * 0.4),
+                  FadeOut(frase), FadeIn(nueva))
+        frase = nueva
+        self.wait(2.5)
+
+        # Una iteración y cuántas veces se repite
+        llave = Brace(Line([-3.35, 2.0, 0], [2.7, 2.0, 0]), UP, color=AMARILLO, buff=0)
+        veces = VGroup(texto("una iteración: se repite k veces", 26, AMARILLO),
+                       texto("(con 8 bóvedas, k = 2)", 22, GRIS)).arrange(RIGHT, buff=0.25).next_to(llave, UP, buff=0.08)
+        nueva = texto("Oráculo y difusor forman una iteración, con una consulta cada vez", 30, AMARILLO).move_to([0, -3.25, 0])
+        self.play(GrowFromCenter(llave), FadeIn(veces), FadeOut(frase), FadeIn(nueva))
+        frase = nueva
+        self.wait(2.5)
+
+        paso(med, "Al medir, sale la bóveda de la gema con probabilidad alta", BLANCO, "medir", "una sola bóveda", 4.5, espera=1.2)
+        sale = VGroup(MathTex(r"\mathtt{101}", font_size=44, color=AMARILLO),
+                      MathTex(r"94{,}5\,\%", font_size=32, color=AMARILLO)).arrange(DOWN, buff=0.15).move_to([6.2, ys[1], 0])
+        self.play(FadeIn(sale, shift=RIGHT * 0.2))
+        self.wait(2.5)
+
+
+class E06_Kets(Scene):
     """De la bóveda 5 a la cadena 101, al ket y a la lista de casillas."""
 
     def construct(self):
@@ -343,7 +460,7 @@ class E05_Kets(Scene):
         self.wait(2)
 
 
-class E06_ReglaDeBorn(Scene):
+class E07_ReglaDeBorn(Scene):
     """Qué son las amplitudes y por qué la probabilidad es su cuadrado."""
 
     def construct(self):
@@ -428,7 +545,7 @@ class E06_ReglaDeBorn(Scene):
         self.wait(2)
 
 
-class E07_PuertaUf(Scene):
+class E08_PuertaUf(Scene):
     """La compuerta U_f: deja x igual y escribe la respuesta del oráculo en el segundo registro."""
 
     def construct(self):
@@ -521,7 +638,7 @@ class E07_PuertaUf(Scene):
         self.wait(2)
 
 
-class E08_SignoMenos(Scene):
+class E09_SignoMenos(Scene):
     """Con la respuesta en |->, el volteo de U_f se vuelve un signo menos."""
 
     def construct(self):
@@ -582,7 +699,7 @@ class E08_SignoMenos(Scene):
         self.wait(2)
 
 
-class E09_OraculoDeFase(Scene):
+class E10_OraculoDeFase(Scene):
     """El oráculo de fase: marca la gema cambiándole el signo a su amplitud."""
 
     def construct(self):
@@ -629,7 +746,7 @@ class E09_OraculoDeFase(Scene):
         self.wait(2)
 
 
-class E10_Difusor(Scene):
+class E11_Difusor(Scene):
     """Dos iteraciones de Grover con 8 bóvedas: marcar y reflejar respecto al promedio."""
 
     def construct(self):
@@ -692,3 +809,274 @@ class E10_Difusor(Scene):
         fin.arrange(DOWN, buff=0.15).move_to([5.4, -1.4, 0])
         self.play(FadeIn(fin))
         self.wait(2)
+
+
+VAC = "r"       # nombre del estado de las bóvedas vacías, como en el informe (el video de apoyo lo llama s')
+
+
+class E12_Promedio(Scene):
+    """Con 4 bóvedas: el difusor le cambia el signo a la distancia de cada amplitud al promedio."""
+
+    def construct(self):
+        self.add(titulo("El difusor con 4 bóvedas"))
+        base, u, g = -0.9, 2.4, 2                    # línea de cero, alto de una amplitud 1 y bóveda de la gema
+        xs = [-5.2, -3.4, -1.6, 0.2]
+        a = np.full(4, 0.5)
+
+        def barra(i, v):
+            color = (ROJO if v < 0 else AMARILLO) if i == g else AZUL
+            return Rectangle(width=0.8, height=max(abs(v) * u, 0.02), stroke_width=0, fill_color=color,
+                             fill_opacity=0.9).move_to([xs[i], base + v * u / 2, 0])
+
+        def panel(*m):
+            grupo = VGroup(*m).arrange(DOWN, buff=0.3)
+            if grupo.width > 4.7:
+                grupo.scale_to_fit_width(4.7)
+            return grupo.move_to([4.5, 0.9, 0])
+
+        eje = VGroup(Line([-6.1, -2.4, 0], [-6.1, 1.9, 0], color=GRIS, stroke_width=2),
+                     Line([-6.1, base, 0], [1.5, base, 0], color=GRIS, stroke_width=2))
+        marcas = VGroup()
+        for v, t in ((1, "1"), (0.5, r"\tfrac12"), (-0.5, r"-\tfrac12")):
+            y = base + v * u
+            marcas.add(Line([-6.2, y, 0], [-6.0, y, 0], color=GRIS, stroke_width=2),
+                       MathTex(t, font_size=30, color=GRIS).move_to([-6.6, y, 0]))
+        barras = VGroup(*[barra(i, 0.5) for i in range(4)])
+        nombres = VGroup(*[MathTex(r"\mathtt{" + format(i, "02b") + "}", font_size=34, color=AMARILLO if i == g else GRIS)
+                           .move_to([xs[i], -2.85, 0]) for i in range(4)])
+        info = panel(texto("todas empiezan iguales", 28),
+                     MathTex(r"\left(\tfrac12\right)^2=25\,\%\ \text{cada una}", font_size=40))
+        self.play(Create(eje), FadeIn(marcas), FadeIn(barras), FadeIn(nombres), FadeIn(info))
+        self.wait(2)
+
+        def cambia(*m):
+            nonlocal info
+            nuevo = panel(*m)
+            self.play(FadeOut(info), FadeIn(nuevo), run_time=0.6)
+            info = nuevo
+
+        # El oráculo marca la gema
+        cambia(texto("el oráculo marca la gema", 28, ROJO), MathTex(r"\tfrac12\ \to\ -\tfrac12", font_size=44, color=ROJO))
+        a[g] = -a[g]
+        self.play(Transform(barras[g], barra(g, a[g])), run_time=1.2)
+        self.wait(1.5)
+
+        # El promedio
+        mu = a.mean()
+        ym = base + mu * u
+        linea = DashedLine([-6.1, ym, 0], [1.5, ym, 0], color=VERDE, stroke_width=4).set_z_index(3)
+        m14 = MathTex(r"\tfrac14", font_size=30, color=VERDE).move_to([-6.6, ym, 0])
+        cambia(texto("el promedio de las cuatro", 28, VERDE),
+               MathTex(r"\frac{\frac12+\frac12-\frac12+\frac12}{4}=\frac14", font_size=44, color=VERDE))
+        self.play(Create(linea), FadeIn(m14))
+        self.wait(2)
+
+        # La distancia de cada amplitud al promedio
+        def distancia(i, v, color, t):
+            x = xs[i] + 0.58
+            f = Arrow([x, ym, 0], [x, base + v * u, 0], buff=0, color=color, stroke_width=5, tip_length=0.2,
+                      max_tip_length_to_length_ratio=0.5).set_z_index(4)
+            return VGroup(f, MathTex(t, font_size=30, color=color).next_to(f, RIGHT, buff=0.08))
+
+        antes = VGroup(*[distancia(i, a[i], ROJO if i == g else BLANCO, r"-\tfrac34" if i == g else r"+\tfrac14")
+                         for i in range(4)])
+        cambia(texto("distancia al promedio", 28),
+               texto("tres están un poco por encima", 24, GRIS), texto("la gema está muy por debajo", 24, ROJO))
+        self.play(LaggedStart(*[FadeIn(d) for d in antes], lag_ratio=0.2))
+        self.wait(2.5)
+
+        # El difusor le cambia el signo a cada distancia
+        a = 2 * mu - a
+        despues = VGroup(*[distancia(i, a[i], AMARILLO if i == g else BLANCO, r"+\tfrac34" if i == g else r"-\tfrac14")
+                           for i in range(4)])
+        cambia(texto("el difusor le cambia el signo", 28, VERDE), texto("a cada distancia", 28, VERDE),
+               MathTex(r"\text{vac\'ias: }\tfrac14-\tfrac14=0", font_size=40),
+               MathTex(r"\text{gema: }\tfrac14+\tfrac34=1", font_size=40, color=AMARILLO))
+        self.play(*[Transform(barras[i], barra(i, a[i])) for i in range(4)],
+                  *[Transform(antes[i], despues[i]) for i in range(4)], run_time=2.2)
+        self.wait(2.5)
+
+        # Resultado y la fórmula que falta explicar
+        cambia(MathTex(r"\text{medir la gema: }1^2=100\,\%", font_size=42, color=AMARILLO),
+               texto("con 4 bóvedas basta una consulta", 26))
+        self.wait(1.5)
+        formula = VGroup(MathTex(r"D=2|s\rangle\langle s|-I", font_size=46, color=VERDE),
+                         texto("¿de dónde sale esta fórmula?", 26, GRIS)).arrange(DOWN, buff=0.2).move_to([4.5, -1.9, 0])
+        self.play(FadeIn(formula, shift=UP * 0.2))
+        self.wait(2.5)
+
+
+class E13_Plano(Scene):
+    """El estado inicial como una flecha entre el eje de la gema y el de las bóvedas vacías."""
+
+    def construct(self):
+        self.add(titulo("El estado, visto como una flecha"))
+        r = VAC
+
+        def renglon(tex, nota, y, color_nota=GRIS, tam=40):
+            m = MathTex(tex, font_size=tam).move_to([-6.2, y, 0], aligned_edge=LEFT)
+            n = texto(nota, 24, color_nota).move_to([6.7, y, 0], aligned_edge=RIGHT)
+            return VGroup(m, n)
+
+        r1 = renglon(r"|\phi\rangle\perp|\psi\rangle\ \Longrightarrow\ \langle\phi|\psi\rangle=0",
+                     "perpendiculares: su producto da cero", 2.35)
+        r2 = renglon(r"\langle j|k\rangle=\begin{cases}1&\text{si } j=k\\0&\text{si } j\neq k\end{cases}",
+                     "dos bóvedas distintas son perpendiculares", 1.15)
+        r3 = renglon(r"|s\rangle=\frac{1}{\sqrt N}\sum_{j=1}^{N}|j\rangle", "todas las bóvedas, parejas", -0.1, VERDE)
+        r4 = renglon(r"|w\rangle\qquad |" + r + r"\rangle=\frac{1}{\sqrt{N-1}}\sum_{j\neq w}|j\rangle",
+                     "la gema, y todas las vacías parejas", -1.4, AZUL)
+        r5 = renglon(r"\langle w|" + r + r"\rangle=\frac{1}{\sqrt{N-1}}\sum_{j\neq w}\underbrace{\langle w|j\rangle}_{0}=0",
+                     "son perpendiculares: sirven de ejes", -2.85, AMARILLO)
+        for x in (r1, r2, r3, r4, r5):
+            self.play(Write(x[0]), run_time=1.4)
+            self.play(FadeIn(x[1]), run_time=0.5)
+            self.wait(2.5)
+        self.wait(1)
+
+        # El plano de la gema y las vacías
+        self.play(*[FadeOut(x) for x in (r1, r2, r3, r4, r5)])
+        C, R, th = np.array([-5.6, -2.7, 0.0]), 3.7, np.arcsin(1 / np.sqrt(8))
+        tip = C + R * np.array([np.cos(th), np.sin(th), 0.0])
+        ejes = VGroup(Arrow(C, C + UP * (R + 0.6), buff=0, color=GRIS, stroke_width=3, tip_length=0.22),
+                      Arrow(C, C + RIGHT * (R + 0.6), buff=0, color=GRIS, stroke_width=3, tip_length=0.22))
+        nw = VGroup(MathTex(r"|w\rangle", font_size=40, color=AMARILLO), texto("la gema", 22, AMARILLO)).arrange(RIGHT, buff=0.15)
+        nw.next_to(C + UP * (R + 0.6), RIGHT, buff=0.2).shift(DOWN * 0.2)
+        nr = VGroup(MathTex(r"|" + r + r"\rangle", font_size=40, color=AZUL), texto("las vacías", 22, AZUL)).arrange(DOWN, buff=0.08)
+        nr.next_to(C + RIGHT * (R + 0.6), RIGHT, buff=0.15)
+        self.play(Create(ejes), FadeIn(nw), FadeIn(nr))
+        suma = MathTex(r"\sum_{j}|j\rangle=|w\rangle+\sqrt{N-1}\,|" + r + r"\rangle", font_size=38, color=GRIS).move_to([3.4, 2.0, 0])
+        caja = MathTex(r"|s\rangle", r"=\frac{1}{\sqrt N}", r"|w\rangle", r"+\frac{\sqrt{N-1}}{\sqrt N}", r"|" + r + r"\rangle", font_size=42)
+        caja[0].set_color(VERDE), caja[2].set_color(AMARILLO), caja[4].set_color(AZUL)
+        caja.move_to([3.4, 0.4, 0])
+        marco = SurroundingRectangle(caja, color=BLANCO, buff=0.25, stroke_width=3)
+        self.play(Write(suma))
+        self.wait(1.2)
+        self.play(Write(caja), Create(marco))
+        self.wait(1.5)
+        arco = DashedVMobject(Arc(radius=R, start_angle=0, angle=PI / 2, arc_center=C, color=GRIS, stroke_width=2), num_dashes=30)
+        s = Arrow(C, tip, buff=0, color=VERDE, stroke_width=7, tip_length=0.3)
+        ns = MathTex(r"|s\rangle", font_size=40, color=VERDE).move_to(tip + LEFT * 0.55 + UP * 0.4)
+        self.play(GrowArrow(s), FadeIn(ns), Create(arco))
+        alto = VGroup(DashedLine(tip, [C[0], tip[1], 0], color=AMARILLO, stroke_width=3),
+                      MathTex(r"\tfrac{1}{\sqrt N}", font_size=32, color=AMARILLO).move_to([C[0] - 0.55, tip[1], 0]))
+        ancho = VGroup(DashedLine(tip, [tip[0], C[1], 0], color=AZUL, stroke_width=3),
+                       MathTex(r"\tfrac{\sqrt{N-1}}{\sqrt N}", font_size=32, color=AZUL).move_to([tip[0], C[1] - 0.5, 0]))
+        self.play(Create(alto[0]), FadeIn(alto[1]), Indicate(caja[1], color=AMARILLO))
+        self.play(Create(ancho[0]), FadeIn(ancho[1]), Indicate(caja[3], color=AZUL))
+        lee = VGroup(texto("un poco de gema", 28, AMARILLO), texto("y mucho de bóvedas vacías", 28, AZUL)).arrange(DOWN, buff=0.15)
+        lee.move_to([3.4, -1.4, 0])
+        self.play(FadeIn(lee))
+        self.wait(2.5)
+
+
+class E14_Reflexiones(Scene):
+    """El oráculo y el difusor como dos reflexiones, y de dónde sale 2|s><s| - I."""
+
+    def construct(self):
+        self.add(titulo("Dos reflexiones"))
+        r = VAC
+        C, R, th = np.array([-4.0, -0.55, 0.0]), 2.65, np.arcsin(1 / np.sqrt(8))
+        es, en = np.array([np.cos(th), np.sin(th), 0.0]), np.array([-np.sin(th), np.cos(th), 0.0])
+
+        def punta(a, rad=R):
+            return C + rad * np.array([np.cos(a), np.sin(a), 0.0])
+
+        def flecha(a, color):
+            return Arrow(C, punta(a), buff=0, color=color, stroke_width=6, tip_length=0.25)
+
+        def ket(t, donde, color, tam=36):
+            return MathTex(r"|" + t + r"\rangle", font_size=tam, color=color).move_to(donde)
+
+        circulo = Circle(radius=R, color=GRIS, stroke_width=2).move_to(C)
+        cruz = VGroup(Line(C + LEFT * (R + 0.25), C + RIGHT * (R + 0.25), color=GRIS, stroke_width=2),
+                      Line(C + DOWN * (R + 0.1), C + UP * (R + 0.1), color=GRIS, stroke_width=2))
+        pw, pr = Dot(punta(PI / 2), radius=0.07, color=AMARILLO), Dot(punta(0), radius=0.07, color=AZUL)
+        nw, nr = ket("w", punta(PI / 2, R + 0.3) + RIGHT * 0.45, AMARILLO), ket(r, punta(0, R + 0.5) + DOWN * 0.3, AZUL)
+        s, ns = flecha(th, VERDE), ket("s", punta(th, R + 0.45), VERDE)
+        self.play(Create(circulo), Create(cruz), FadeIn(pw), FadeIn(pr), FadeIn(nw), FadeIn(nr))
+        self.play(GrowArrow(s), FadeIn(ns))
+        self.wait(1)
+
+        def aviso(nombre, color, *renglones):
+            g = VGroup(texto(nombre, 36, color), *renglones).arrange(DOWN, buff=0.3)
+            return g.move_to([3.6, 0.9, 0])
+
+        def frase(t, k, color=BLANCO):
+            return VGroup(texto(t, 26, color), MathTex(k, font_size=38, color=color)).arrange(RIGHT, buff=0.14)
+
+        # El oráculo: de |s> a |p>
+        a1 = aviso("Oráculo", ROJO, texto("le cambia el signo a la parte de la gema", 26),
+                   MathTex(r"\tfrac{1}{\sqrt N}\ \longrightarrow\ -\tfrac{1}{\sqrt N}", font_size=42, color=ROJO),
+                   frase("es reflejar respecto a", r"|" + r + r"\rangle", AZUL))
+        guias = VGroup(DashedLine(punta(th), [C[0], punta(th)[1], 0], color=GRIS, stroke_width=2.5),
+                       MathTex(r"\tfrac{1}{\sqrt N}", font_size=28).move_to([C[0] - 0.5, punta(th)[1] + 0.1, 0]),
+                       DashedLine(punta(-th), [C[0], punta(-th)[1], 0], color=GRIS, stroke_width=2.5),
+                       MathTex(r"-\tfrac{1}{\sqrt N}", font_size=28).move_to([C[0] - 0.6, punta(-th)[1] - 0.1, 0]))
+        baja = DashedLine(punta(th), punta(-th), color=ROJO, stroke_width=3)
+        p, npk = flecha(-th, ROJO), ket("p", punta(-th, R + 0.45), ROJO)
+        self.play(FadeIn(a1[0]), FadeIn(a1[1]))
+        self.play(Create(guias[0]), FadeIn(guias[1]))
+        self.play(Create(baja), run_time=0.8)
+        self.play(Create(guias[2]), FadeIn(guias[3]), FadeIn(a1[2]))
+        self.play(GrowArrow(p), FadeIn(npk))
+        self.play(FadeIn(a1[3]), Flash(pr, color=AZUL, flash_radius=0.3))
+        self.wait(2.5)
+
+        # El difusor: de |p> a |A>
+        a2 = aviso("Difusor", VERDE, frase("refleja", r"|p\rangle"), frase("respecto a", r"|s\rangle", VERDE))
+        m = C + R * np.cos(2 * th) * es
+        recta = DashedLine(C - 0.5 * es, C + (R + 0.15) * es, color=VERDE, stroke_width=2.5)
+        cuerda = Line(punta(-th), punta(3 * th), color=BLANCO, stroke_width=2.5)
+        recto = VMobject(color=BLANCO, stroke_width=2.5).set_points_as_corners([m - 0.22 * es, m - 0.22 * es + 0.22 * en, m + 0.22 * en])
+        pm_, nm = Dot(m, radius=0.07, color=BLANCO).set_z_index(5), MathTex("M", font_size=30).move_to(m + 0.32 * es + 0.3 * en)
+        A, nA = flecha(3 * th, AMARILLO), ket("A", punta(3 * th, R + 0.42), AMARILLO)
+        self.play(FadeOut(a1), FadeOut(guias), FadeOut(baja), FadeIn(a2))
+        self.play(Create(recta))
+        self.play(Create(cuerda), run_time=1.2)
+        self.play(Create(recto), FadeIn(pm_), FadeIn(nm))
+        self.play(GrowArrow(A), FadeIn(nA))
+        cerca = texto("queda más cerca de la gema", 26, AMARILLO).next_to(a2, DOWN, buff=0.3)
+        self.play(FadeIn(cerca))
+        self.wait(2.5)
+
+        # La cuenta, renglón por renglón
+        self.play(FadeOut(a2), FadeOut(cerca))
+        ys = [2.45, 1.75, 1.05, 0.3, -0.45, -1.15, -1.85]
+        tex = [r"M=d\,|s\rangle",
+               r"\overrightarrow{pM}=d\,|s\rangle-|p\rangle",
+               r"\overrightarrow{pM}\perp|s\rangle",
+               r"\langle s|\big(d\,|s\rangle-|p\rangle\big)=0\ \Longrightarrow\ d=\langle s|p\rangle",
+               r"M=|s\rangle\langle s|p\rangle",
+               r"|A\rangle=M+\overrightarrow{pM}",
+               r"=2\,|s\rangle\langle s|p\rangle-|p\rangle"]
+        cuenta = [MathTex(t, font_size=36).move_to([0.6, y, 0], aligned_edge=LEFT) for t, y in zip(tex, ys)]
+        cuenta[6].shift(RIGHT * 0.85)
+        d = Line(C, m, color=VERDE, stroke_width=8).set_z_index(3)
+        nd = MathTex("d", font_size=32, color=VERDE).move_to((C + m) / 2 + 0.3 * en)
+        pM = Arrow(punta(-th), m, buff=0, color=AZUL, stroke_width=6, tip_length=0.2).set_z_index(4)
+        MA = Arrow(m, punta(3 * th), buff=0, color=AZUL, stroke_width=6, tip_length=0.2).set_z_index(4)
+
+        self.play(Write(cuenta[0]), Create(d), FadeIn(nd))
+        self.wait(2)
+        self.play(Write(cuenta[1]), GrowArrow(pM))
+        self.wait(2)
+        self.play(Write(cuenta[2]), Indicate(recto, color=AMARILLO, scale_factor=1.6))
+        self.wait(1.5)
+        self.play(Write(cuenta[3]), run_time=2)
+        self.wait(2.5)
+        self.play(Write(cuenta[4]))
+        self.wait(2)
+        self.play(Write(cuenta[5]), TransformFromCopy(pM, MA))
+        self.wait(2)
+        self.play(Write(cuenta[6]))
+        self.wait(2)
+        final = MathTex(r"|A\rangle=\big(2\,|s\rangle\langle s|-I\big)\,|p\rangle", font_size=42, color=AMARILLO)
+        final.move_to([3.6, -2.75, 0])
+        marco = SurroundingRectangle(final, color=AMARILLO, buff=0.2, stroke_width=3)
+        self.play(Write(final), Create(marco))
+        self.wait(2.5)
+        puente = VGroup(MathTex(r"M=|s\rangle\langle s|p\rangle", font_size=34, color=VERDE),
+                        texto("es el promedio en cada bóveda", 24, VERDE)).arrange(RIGHT, buff=0.25)
+        puente.move_to([3.5, -3.6, 0])
+        self.play(FadeIn(puente), Indicate(cuenta[4], color=VERDE))
+        self.wait(3)

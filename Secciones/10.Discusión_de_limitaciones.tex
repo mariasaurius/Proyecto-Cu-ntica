@@ -19,105 +19,14 @@ en compuertas \texttt{cz}, y el número de compuertas que resulta crece
 rápidamente con $n$: una iteración completa necesita $7$ con $n = 2$ y
 cerca de $350$ con $n = 6$. Por eso el circuito de $n = 6$, que hace solo
 $6$ consultas, tiene $2090$ compuertas \texttt{cz}, dura más que el tiempo $T_2$ de los qubits y
-tiene una probabilidad de apenas $2{,}7\%$ de que ninguna operación falle.
+tiene una probabilidad de apenas $2{,}5\%$ de que ninguna operación falle
+(Cuadro~\ref{tab:transpilado}).
 Además, mientras más largo es el circuito, más tiempo pasan los qubits
 esperando su turno, y esa pérdida se suma a la de las compuertas: es parte
 de la razón por la que el dispositivo rindió menos que su modelo de ruido
-en la Sección~\ref{sec:hardware}.
-
-El contraste con otro algoritmo de consultas muestra que el dispositivo sí
-ejecuta bien un circuito corto con el mismo número de qubits. El
-algoritmo de Bernstein--Vazirani encuentra una cadena secreta $s$ de $n$
-bits, para la función $f(x) = s \cdot x$ módulo $2$, donde
-$s \cdot x = s_{n-1}x_{n-1} + \cdots + s_1x_1 + s_0x_0$, con una sola
-consulta,
-y esa consulta se construye con una compuerta de dos qubits por cada bit
-$1$ de $s$, sin compuertas multicontroladas. No resuelve el problema de la
-búsqueda: su función no dice si $x$ es la cadena buscada, sino que cada
-respuesta $s \cdot x$ combina varios bits de $s$ y da información sobre
-ella, mientras que el sensor de las bóvedas solo dice si la bóveda
-consultada es la correcta. Aquí se usa como circuito de control, porque
-tiene el mismo número de qubits, $n + 1$, y las mismas $n$ mediciones que
-el de Grover, pero es mucho más corto.
-
-El programa \texttt{contraste.py} transpila ese circuito para
-\texttt{ibm\_kingston}, usando como cadena secreta los mismos bits de la
-gema, y lo ejecuta con los mismos $4000$ disparos por tamaño. Con el ruido
-simulado de la Sección~\ref{sec:hardware}, su fracción de aciertos va de
-$99{,}4\%$ con $n = 2$ a $96{,}4\%$ con $n = 6$. Después se ejecutó en el
-dispositivo, en un tercer trabajo que se envió el mismo día que la ronda
-principal, unas tres horas más tarde. Antes de enviarlo se fijó lo que se
-esperaba: que este circuito cumpliera el criterio de éxito del $50\%$ en
-los cinco tamaños, también en los tres en que el de Grover no lo cumplió.
-El Cuadro~\ref{tab:contraste} compara los resultados de los dos algoritmos
-en el dispositivo.
-
-\begin{table}[!htb]
-\centering
-\begin{tabular}{cccccccccc}
-\toprule
- & & \multicolumn{4}{c}{Bernstein--Vazirani} & \multicolumn{4}{c}{Grover} \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-10}
-$n$ & Cadena & \texttt{cz} & Prof. & $\hat{p}$ (\percentsign) & IC 95\% (\percentsign)
-    & Consultas & \texttt{cz} & Prof. & $\hat{p}$ (\percentsign) \\
-\midrule
-2 & \texttt{01}     & 1 & 13 & 96{,}5 & [95{,}9;\ 97{,}0] & 1 & 7    & 34   & 93{,}4 \\
-3 & \texttt{101}    & 2 & 14 & 93{,}6 & [92{,}8;\ 94{,}4] & 2 & 54   & 210  & 61{,}2 \\
-4 & \texttt{0101}   & 2 & 14 & 89{,}2 & [88{,}2;\ 90{,}1] & 3 & 252  & 787  & 17{,}3 \\
-5 & \texttt{10101}  & 3 & 15 & 86{,}1 & [85{,}0;\ 87{,}2] & 4 & 733  & 1899 & 5{,}7  \\
-6 & \texttt{010101} & 3 & 15 & 85{,}4 & [84{,}3;\ 86{,}5] & 6 & 2090 & 4750 & 2{,}1  \\
-\bottomrule
-\end{tabular}
-\caption{Circuitos de Bernstein--Vazirani (una consulta) y de Grover
-transpilados para \texttt{ibm\_kingston}, con su número de compuertas
-\texttt{cz} y su profundidad (Prof.), y fracción de aciertos $\hat{p}$ de
-cada uno en el dispositivo, con $4000$ disparos por tamaño. Los datos de
-Bernstein--Vazirani, con su intervalo de confianza del $95\%$, son del
-trabajo \texttt{dci3ehe3bgfs73dmvoeg}; los de Grover, de la ronda
-principal (Cuadro~\ref{tab:hardware}).}
-\label{tab:contraste}
-\end{table}
-
-Lo esperado se cumplió: el circuito de Bernstein--Vazirani cumple el
-criterio en los cinco tamaños. Su fracción de aciertos baja de $96{,}5\%$
-con $n = 2$ a $85{,}4\%$ con $n = 6$, mientras que la del circuito de
-Grover, con la misma cadena de bits y en el mismo dispositivo, baja de
-$93{,}4\%$ a $2{,}1\%$. Con $n = 2$ los dos circuitos son cortos, de $1$ y
-$7$ compuertas \texttt{cz}, y los dos algoritmos hacen una sola consulta:
-sus aciertos difieren en $3$ puntos porcentuales, una diferencia del
-tamaño de las que el dispositivo muestra de una ejecución a otra. Desde
-$n = 3$ la diferencia es de otro orden: $32$ puntos con $n = 3$, $72$ con
-$n = 4$ y más de $80$ con $n = 5$ y $n = 6$. Con $n = 6$, el mismo
-procesador que encuentra la cadena en el $85{,}4\%$ de los disparos con un
-circuito de $3$ compuertas \texttt{cz} la encuentra en el $2{,}1\%$ con
-uno de $2090$. El dispositivo puede, entonces, preparar y medir ese
-número de qubits y acertar en la mayoría de los disparos; lo que no puede
-es ejecutar bien un circuito tan largo. Un número pequeño de consultas no
-garantiza un circuito que el hardware actual pueda ejecutar bien.
-
-El circuito de control también pierde aciertos, y más de lo que predecía
-el ensayo: $3$ puntos menos con $n = 2$ y $11$ menos con $n = 6$, aunque
-sus compuertas \texttt{cz} apenas cambian. Nueve de cada diez de sus
-errores son de un solo bit, y aparecen también en los qubits que no
-reciben ninguna compuerta de dos qubits, que se equivocan cerca del $2\%$
-de las veces, cuando el error de medición en la calibración de ese trabajo
-es de $0{,}9\%$ en mediana. Es una pérdida que aparece aunque el circuito
-sea corto y que crece con el número de qubits que se miden, de modo que
-el de Grover también la tiene, sumada a la de sus compuertas y sus
-esperas.
-
-El contraste tiene sus propios límites. Los dos trabajos se ejecutaron con
-tres horas de diferencia y sobre qubits físicos distintos, porque el
-transpilador elige para cada circuito los de menor error, y el tercer
-trabajo no tuvo un piloto propio, ya que el procedimiento de envío estaba
-comprobado con los dos anteriores. Por eso una diferencia pequeña, como la
-de $n = 2$, no es concluyente, y el argumento se apoya en las de
-$n \geq 3$, que son mucho mayores que cualquiera de esos efectos. Las
-cadenas usadas tienen, además, pocos bits en $1$. Con todos los bits en
-$1$, el caso menos favorable para este algoritmo, el circuito transpilado
-tendría entre $2$ y $15$ compuertas \texttt{cz} y, con ruido simulado,
-una fracción de aciertos de entre $98{,}9\%$ y $90{,}9\%$: seguiría siendo
-un circuito corto.
+en la Sección~\ref{sec:hardware}. Un número pequeño de consultas no
+garantiza, entonces, un circuito que el hardware actual pueda ejecutar
+bien.
 
 \subsection*{Lo que el modelo de consultas no cuenta}
 

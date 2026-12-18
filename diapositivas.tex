@@ -714,9 +714,9 @@ $\sin\theta = \dfrac{1}{\sqrt{N}}$.
     \draw[->, very thick, verdeOscuroUN] (0,0) -- (\ang:\radio);
     \node[font=\small, text=verdeOscuroUN, anchor=west] at (\ang:3.58) {$\ket{s}$};
     \draw[->, thick, dashed, grisOscuroUN] (0,0) -- (-\ang:\radio)
-         node[right, font=\small] {$O_f\ket{s}$};
+         node[right, font=\small] {$\ket{p} = O_f\ket{s}$};
     \draw[->, very thick, rojoUN] (0,0) -- (3*\ang:\radio)
-         node[above right, font=\small] {$D\,O_f\ket{s}$};
+         node[above right, font=\small] {$\ket{A} = D\ket{p}$};
     \draw (1.1,0) arc (0:\ang:1.1);
     \node[font=\small] at (\ang/2:1.35) {$\theta$};
     \draw (1.1,0) arc (0:-\ang:1.1);
@@ -772,8 +772,11 @@ $\sin\theta = \dfrac{1}{\sqrt{N}}$.
     \]
   \end{teorema}
   \vspace{1mm}
-  Máximo cuando $(2k+1)\theta \approx \dfrac{\pi}{2}$. Como
-  $\theta \approx \dfrac{1}{\sqrt{N}}$:
+  Máximo cuando $(2k+1)\theta \approx \frac{\pi}{2}$, es decir,
+  $k \approx \frac{\pi}{4\theta} - \frac{1}{2}$. El entero más cercano es
+  $\bigl\lfloor \frac{\pi}{4\theta} \bigr\rfloor$ y, como
+  $\theta \approx \frac{1}{\sqrt{N}}$:
+  \vspace{-1mm}
   \[
     k = \Bigl\lfloor \frac{\pi}{4} \sqrt{N} \Bigr\rfloor
   \]
@@ -823,8 +826,8 @@ $\sin\theta = \dfrac{1}{\sqrt{N}}$.
     \addplot[verdeOscuroUN, thick, domain=0:11, samples=200]
         {sin(deg((2*x+1)*0.252680))^2};
     \addplot[only marks, mark=*, mark size=1.8pt, verdeOscuroUN] coordinates {
-        (0,0.0625) (1,0.4727) (2,0.9084) (4,0.5817) (5,0.1262) (6,0.0203)
-        (7,0.3651) (8,0.8361) (9,0.9920) (10,0.6855) (11,0.2058)};
+        (0,0.0625) (1,0.4727) (2,0.9084) (4,0.5817) (5,0.1255) (6,0.0204)
+        (7,0.3649) (8,0.8361) (9,0.9922) (10,0.6869) (11,0.2064)};
     \addplot[only marks, mark=*, mark size=2.6pt, rojoUN] coordinates {(3,0.9613)};
     \node[font=\small, text=rojoUN, anchor=south] at (axis cs:3,0.985) {$k = 3$};
     \node[font=\footnotesize, text=verdeOscuroUN, anchor=west] at (axis cs:4.15,0.6) {$k = 4$};
@@ -919,18 +922,16 @@ $\sin\theta = \dfrac{1}{\sqrt{N}}$.
     \texttt{hardware.py}    & Ruido simulado y hardware \\
     \texttt{esperas.py}     & Ruido simulado con las esperas de los qubits \\
     \texttt{tiempos.py}     & Tiempos clásicos y latencia por consulta \\
-    \texttt{contraste.py}   & Contraste con Bernstein--Vazirani \\
     \bottomrule
   \end{tabular}
 \end{column}
 \begin{column}{0.30\textwidth}
-  \vspace{2mm}
   Búsqueda clásica en Python y algoritmo de Grover en Qiskit.
 
-  \vspace{3mm}
+  \vspace{1.5mm}
   Ninguno de los dos conoce $w$: solo consultan el sensor.
 
-  \vspace{3mm}
+  \vspace{1.5mm}
   $U_f$ entra al circuito como \textbf{caja negra}, un bloque por
   iteración.
 \end{column}
@@ -1263,7 +1264,7 @@ for _ in range(k):
 
 % ====================================================================
 %  19. Comparación con el algoritmo clásico
-%      (Sección 9, tab:consultas, tab:tiempos y tab:umbral-aciertos)
+%      (Sección 9, tab:consultas y tab:tiempos)
 % ====================================================================
 \begin{frame}{Comparación con el algoritmo clásico}
 \vspace{-2mm}
@@ -1334,32 +1335,30 @@ for _ in range(k):
 \end{frame}
 
 % ====================================================================
-%  20. Limitaciones  (Sección 10, tab:contraste)
+%  20. Limitaciones  (Sección 10, tab:hardware)
 % ====================================================================
 \begin{frame}{Limitaciones}
 \vspace{-2mm}
 \centering
 \small
 \renewcommand{\arraystretch}{1.0}
-\begin{tabular}{c ccc c cccc}
+\begin{tabular}{cccccc}
   \toprule
-   & \multicolumn{3}{c}{\verde{Bernstein--Vazirani}} & &
-     \multicolumn{4}{c}{\rojo{Grover}} \\
-  \cmidrule(lr){2-4}\cmidrule(lr){6-9}
-  $n$ & \texttt{cz} & Profundidad & Aciertos (\%) & &
-        Consultas & \texttt{cz} & Profundidad & Aciertos (\%) \\
+  $n$ & \verde{Consultas} & \rojo{\texttt{cz}} & Profundidad
+      & Aciertos (\%) & Teórico (\%) \\
   \midrule
-  2 & \verde{1} & 13 & 96{,}5 & & 1 & \rojo{7}    & 34   & 93{,}4 \\
-  3 & \verde{2} & 14 & 93{,}6 & & 2 & \rojo{54}   & 210  & 61{,}2 \\
-  4 & \verde{2} & 14 & 89{,}2 & & 3 & \rojo{252}  & 787  & 17{,}3 \\
-  5 & \verde{3} & 15 & 86{,}1 & & 4 & \rojo{733}  & 1899 & 5{,}7  \\
-  6 & \verde{3} & 15 & 85{,}4 & & 6 & \rojo{2090} & 4750 & 2{,}1  \\
+  2 & \verde{1} & \rojo{7}    & 34   & 93{,}4 & 100    \\
+  3 & \verde{2} & \rojo{54}   & 210  & 61{,}2 & 94{,}5 \\
+  4 & \verde{3} & \rojo{252}  & 787  & 17{,}3 & 96{,}1 \\
+  5 & \verde{4} & \rojo{733}  & 1899 & 5{,}7  & 99{,}9 \\
+  6 & \verde{6} & \rojo{2090} & 4750 & 2{,}1  & 99{,}7 \\
   \bottomrule
 \end{tabular}
 
 \vspace{0.3mm}
-\leyenda{Una consulta frente a $k$ consultas, con la misma cadena de bits,
-en \texttt{ibm\_kingston} y con $4000$ disparos.}
+\leyenda{Las consultas pasan de $1$ a $6$; las compuertas \texttt{cz} del
+circuito transpilado, de $7$ a $2090$ (\texttt{ibm\_kingston}, $4000$
+disparos).}
 
 \vspace{0.5mm}
 \begin{columns}[T, onlytextwidth]
@@ -1421,8 +1420,8 @@ tamaño;\\ los intervalos solo miden el error de muestreo.}
   \begin{tcolorbox}[cajaUN=grisOscuroUN, title={4. Consultas, no tiempo}]
     \small\raggedright
     En estos tamaños la búsqueda clásica es más rápida. Grover solo
-    compensa si cada consulta es costosa: pocos $\mu$s con $n \leq 3$,
-    cientos con $n = 6$.
+    compensa si cada consulta cuesta más de unos pocos $\mu$s, y más
+    si hay que repetir el circuito.
   \end{tcolorbox}
 \end{column}
 \end{columns}

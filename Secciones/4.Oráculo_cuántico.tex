@@ -181,7 +181,55 @@ $U_f\ket{x}\ket{b} = \ket{x}\ket{b \oplus f(x)}$, sin importar
 cómo esté construida por dentro. Por eso el algoritmo puede usar la puerta como
 una caja negra, sin conocer $w$.
 
-En cuanto al costo, la $X$ multicontrolada no es una compuerta que los
+En adelante aparecen entonces dos nombres para la misma consulta, que la
+Figura~\ref{fig:uf-of} pone lado a lado. La puerta $U_f$ es la que está en
+el circuito y en el código: actúa sobre los $n + 1$ qubits y es la que se
+construye con compuertas. El oráculo de fase $O_f$ es el efecto de esa
+puerta sobre los $n$ qubits de la bóveda cuando el qubit de respuesta está
+en $\ket{-}$, y es el que se usa en las cuentas, porque así no hay que
+escribir en cada paso un qubit de respuesta que nunca cambia.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+    bloque/.style={draw=verdeOscuroUN, thick, fill=white}]
+  % ---------- izquierda: la puerta de consulta ----------
+  \begin{scope}
+    \draw[grisOscuroUN] (0,0) -- (3.6,0);
+    \draw[grisOscuroUN] (0,-1.2) -- (3.6,-1.2);
+    \draw[grisOscuroUN] (0.45,-0.14) -- (0.65,0.14);
+    \node[font=\scriptsize, text=grisOscuroUN] at (0.55,0.36) {$n$};
+    \node[anchor=east, font=\small] at (-0.1,0) {bóveda:\ $\ket{\psi}$};
+    \node[anchor=east, font=\small] at (-0.1,-1.2) {respuesta:\ $\ket{-}$};
+    \draw[bloque] (1.2,0.45) rectangle (2.4,-1.65);
+    \node[font=\small] at (1.8,-0.6) {$U_f$};
+    \node[anchor=west, font=\small] at (3.7,0) {$O_f\ket{\psi}$};
+    \node[anchor=west, font=\small] at (3.7,-1.2) {$\ket{-}$};
+  \end{scope}
+  \node[font=\Large] at (5.85,-0.6) {$=$};
+  % ---------- derecha: el oráculo de fase ----------
+  \begin{scope}[xshift=8.6cm]
+    \draw[grisOscuroUN] (0,0) -- (3.6,0);
+    \draw[grisOscuroUN] (0,-1.2) -- (3.6,-1.2);
+    \draw[grisOscuroUN] (0.45,-0.14) -- (0.65,0.14);
+    \node[font=\scriptsize, text=grisOscuroUN] at (0.55,0.36) {$n$};
+    \node[anchor=east, font=\small] at (-0.1,0) {$\ket{\psi}$};
+    \node[anchor=east, font=\small] at (-0.1,-1.2) {$\ket{-}$};
+    \draw[bloque] (1.2,0.45) rectangle (2.4,-0.45);
+    \node[font=\small] at (1.8,0) {$O_f$};
+    \node[anchor=west, font=\small] at (3.7,0) {$O_f\ket{\psi}$};
+    \node[anchor=west, font=\small] at (3.7,-1.2) {$\ket{-}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Con el qubit de respuesta en $\ket{-}$, la puerta de consulta
+$U_f$, que actúa sobre $n + 1$ qubits, tiene sobre los $n$ qubits de la
+bóveda el efecto del oráculo de fase $O_f$, y el qubit de respuesta queda
+como estaba.}
+\label{fig:uf-of}
+\end{figure}
+
+En cuanto al costo, la $X$ multicontrolada con la que se construye $U_f$
+(Figura~\ref{fig:uf}) no es una compuerta que los
 computadores cuánticos actuales ejecuten directamente: antes de correr el
 circuito hay que descomponerla en compuertas de uno y dos qubits, y el
 número de compuertas que resulta crece con $n$. Este punto se retoma en la
